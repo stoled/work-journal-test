@@ -34,11 +34,10 @@ Thumbs.db
 
 # Docker and local data
 postgres-data/
+postman/
+PROJECT_CONTEXT.md
 
 # Temporary files
 tmp/
 temp/
 *.tmp
-
-#AI context
-PROJECT_CONTEXT.md
