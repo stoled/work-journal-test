@@ -7,8 +7,6 @@ services:
       POSTGRES_DB: work_journal
       POSTGRES_USER: work_journal_user
       POSTGRES_PASSWORD: work_journal_password
-    ports:
-      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -16,6 +14,30 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: work-journal-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://work_journal_user:work_journal_password@postgres:5432/work_journal?schema=public
+    ports:
+      - '3000:3000'
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: work-journal-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '4173:4173'
 
 volumes:
   postgres_data:
