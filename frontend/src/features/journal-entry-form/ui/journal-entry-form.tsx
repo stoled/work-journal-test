@@ -1,6 +1,7 @@
 import { Save } from 'lucide-react'
 
 import type { JournalEntry, JournalEntryFormValues } from '@/entities/journal-entry'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Input } from '@/shared/ui/input'
@@ -33,6 +34,7 @@ export function JournalEntryForm({
   const {
     workTypes,
     isWorkTypesLoading,
+    workTypesError,
     values,
     fieldErrors,
     isEditMode,
@@ -94,6 +96,13 @@ export function JournalEntryForm({
           />
         </JournalEntryFormField>
       </div>
+
+      {workTypesError ? (
+        <Alert variant="destructive">
+          <AlertTitle>Не удалось загрузить виды работ</AlertTitle>
+          <AlertDescription>{workTypesError}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <JournalEntryFormField label="ФИО исполнителя" error={fieldErrors.performerName}>
         <Input

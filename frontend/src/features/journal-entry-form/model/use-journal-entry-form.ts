@@ -9,6 +9,7 @@ import {
   type JournalEntryFormValues,
 } from '@/entities/journal-entry'
 import { useWorkTypesQuery } from '@/entities/work-type'
+import { getErrorMessage } from '@/shared/lib/get-error-message'
 
 type UseJournalEntryFormOptions = {
   initialEntry: JournalEntry | null
@@ -56,6 +57,10 @@ export function useJournalEntryForm({
   return {
     workTypes: workTypesQuery.data ?? [],
     isWorkTypesLoading: workTypesQuery.isPending || workTypesQuery.isFetching,
+    workTypesError: getErrorMessage(
+      workTypesQuery.error,
+      'Не удалось загрузить справочник видов работ',
+    ),
     values,
     fieldErrors,
     isEditMode: Boolean(initialEntry),
