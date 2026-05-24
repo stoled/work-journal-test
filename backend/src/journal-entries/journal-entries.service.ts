@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { Prisma } from '@prisma/client';
 
@@ -83,7 +87,9 @@ export class JournalEntriesService {
             : undefined,
           workType: dto.workType,
           volume:
-            dto.volume === undefined ? undefined : new Prisma.Decimal(dto.volume),
+            dto.volume === undefined
+              ? undefined
+              : new Prisma.Decimal(dto.volume),
           unit: dto.unit?.trim(),
           performerName: dto.performerName?.trim(),
         },
@@ -121,13 +127,18 @@ export class JournalEntriesService {
       date.getUTCMonth() !== month - 1 ||
       date.getUTCDate() !== day
     ) {
-      throw new BadRequestException('performedAt must be a valid calendar date in YYYY-MM-DD format');
+      throw new BadRequestException(
+        'performedAt must be a valid calendar date in YYYY-MM-DD format',
+      );
     }
 
     return date;
   }
 
-  private throwNotFoundIfMissingJournalEntry(error: unknown, id: number): never | void {
+  private throwNotFoundIfMissingJournalEntry(
+    error: unknown,
+    id: number,
+  ): never | void {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === 'P2025'

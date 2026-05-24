@@ -57,7 +57,12 @@ describe('JournalEntriesService', () => {
     const service = new JournalEntriesService(prisma as never);
 
     await expect(
-      service.findAll({ sort: 'asc', performedAt: '2026-05-24', offset: 20, limit: 50 }),
+      service.findAll({
+        sort: 'asc',
+        performedAt: '2026-05-24',
+        offset: 20,
+        limit: 50,
+      }),
     ).resolves.toEqual({
       items: [],
       total: 120,
@@ -83,7 +88,9 @@ describe('JournalEntriesService', () => {
 
   it('maps Prisma update not-found errors to Nest not-found exceptions', async () => {
     const prisma = createPrismaMock();
-    prisma.journalEntry.update.mockRejectedValue(createPrismaKnownRequestError('P2025'));
+    prisma.journalEntry.update.mockRejectedValue(
+      createPrismaKnownRequestError('P2025'),
+    );
     const service = new JournalEntriesService(prisma as never);
 
     await expect(
@@ -95,7 +102,9 @@ describe('JournalEntriesService', () => {
 
   it('maps Prisma delete not-found errors to Nest not-found exceptions', async () => {
     const prisma = createPrismaMock();
-    prisma.journalEntry.delete.mockRejectedValue(createPrismaKnownRequestError('P2025'));
+    prisma.journalEntry.delete.mockRejectedValue(
+      createPrismaKnownRequestError('P2025'),
+    );
     const service = new JournalEntriesService(prisma as never);
 
     await expect(service.remove(42)).rejects.toThrow(
@@ -105,7 +114,10 @@ describe('JournalEntriesService', () => {
 });
 
 function createPrismaKnownRequestError(code: string) {
-  return Object.assign(Object.create(Prisma.PrismaClientKnownRequestError.prototype), {
-    code,
-  });
+  return Object.assign(
+    Object.create(Prisma.PrismaClientKnownRequestError.prototype),
+    {
+      code,
+    },
+  );
 }
