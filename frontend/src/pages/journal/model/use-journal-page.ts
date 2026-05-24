@@ -1,133 +1,39 @@
-import { startTransition, useDeferredValue, useEffect, useMemo } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import {
-  createJournalEntry,
-  deleteJournalEntry,
-  getJournalEntries,
-  updateJournalEntry,
+  useCreateJournalEntryMutation,
+  useDeleteJournalEntryMutation,
+  useJournalEntriesQuery,
+  useUpdateJournalEntryMutation,
 } from '@/entities/journal-entry'
 import type { JournalEntry } from '@/entities/journal-entry'
-import { getWorkTypes } from '@/entities/work-type'
+import { useWorkTypesQuery } from '@/entities/work-type'
 import type { JournalEntryFormValues } from '@/features/journal-entry-form'
 
 import { dateFilterSchema } from './date-filter.schema'
 import { useJournalPageStore } from './journal-page.store'
 
 export function useJournalPageData() {
-  const {
-    selectedDate,
-    sortDirection,
-    setEntries,
-    setWorkTypes,
-    setIsEntriesLoading,
-    setIsWorkTypesLoading,
-    setEntriesError,
-    setWorkTypesError,
-  } = useJournalPageStore(
-    useShallow((state) => ({
-      selectedDate: state.selectedDate,
-      sortDirection: state.sortDirection,
-      setEntries: state.setEntries,
-      setWorkTypes: state.setWorkTypes,
-      setIsEntriesLoading: state.setIsEntriesLoading,
-      setIsWorkTypesLoading: state.setIsWorkTypesLoading,
-      setEntriesError: state.setEntriesError,
-      setWorkTypesError: state.setWorkTypesError,
-    })),
-  )
-
-  const deferredSelectedDate = useDeferredValue(selectedDate)
-  const deferredSortDirection = useDeferredValue(sortDirection)
-
-  useEffect(() => {
-    let ignore = false
-
-    async function loadWorkTypes() {
-      setIsWorkTypesLoading(true)
-      setWorkTypesError(null)
-
-      try {
-        const data = await getWorkTypes()
-
-        if (!ignore) {
-          setWorkTypes(data)
-        }
-      } catch (error) {
-        if (!ignore) {
-          setWorkTypesError(getErrorMessage(error, 'Не удалось загрузить справочник видов работ'))
-        }
-      } finally {
-        if (!ignore) {
-          setIsWorkTypesLoading(false)
-        }
-      }
-    }
-
-    void loadWorkTypes()
-
-    return () => {
-      ignore = true
-    }
-  }, [setIsWorkTypesLoading, setWorkTypesError, setWorkTypes])
-
-  useEffect(() => {
-    let ignore = false
-
-    async function loadEntries() {
-      setIsEntriesLoading(true)
-      setEntriesError(null)
-
-      try {
-        const data = await getJournalEntries({
-          performedAt: deferredSelectedDate || undefined,
-          sort: deferredSortDirection,
-        })
-
-        if (!ignore) {
-          startTransition(() => {
-            setEntries(data)
-          })
-        }
-      } catch (error) {
-        if (!ignore) {
-          setEntriesError(getErrorMessage(error, 'Не удалось загрузить список записей'))
-        }
-      } finally {
-        if (!ignore) {
-          setIsEntriesLoading(false)
-        }
-      }
-    }
-
-    void loadEntries()
-
-    return () => {
-      ignore = true
-    }
-  }, [
-    deferredSelectedDate,
-    deferredSortDirection,
-    setEntries,
-    setEntriesError,
-    setIsEntriesLoading,
-  ])
+  useJournalEntriesResource()
+  useWorkTypesResource()
 }
 
 export function useJournalPageStatus() {
-  const { selectedDate, feedbackMessage, entriesError, workTypesError } = useJournalPageStore(
+  const { selectedDate, feedbackMessage } = useJournalPageStore(
     useShallow((state) => ({
       selectedDate: state.selectedDate,
       feedbackMessage: state.feedbackMessage,
-      entriesError: state.entriesError,
-      workTypesError: state.workTypesError,
     })),
   )
 
+  const entriesQuery = useJournalEntriesResource()
+  const workTypesQuery = useWorkTypesResource()
   const parsedDate = dateFilterSchema.safeParse({ selectedDate })
-  const pageErrors = [workTypesError, entriesError].filter(
-    (error): error is string => Boolean(error),
-  )
+  const pageErrors = [
+    getErrorMessage(workTypesQuery.error, 'Не удалось загрузить справочник видов работ'),
+    getErrorMessage(entriesQuery.error, 'Не удалось загрузить список записей'),
+  ].filter((error): error is string => Boolean(error))
 
   return {
     feedbackMessage,
@@ -137,12 +43,10 @@ export function useJournalPageStatus() {
 }
 
 export function useJournalFiltersModel() {
-  const { selectedDate, sortDirection, isEntriesLoading, entriesCount } = useJournalPageStore(
+  const { selectedDate, sortDirection } = useJournalPageStore(
     useShallow((state) => ({
       selectedDate: state.selectedDate,
       sortDirection: state.sortDirection,
-      isEntriesLoading: state.isEntriesLoading,
-      entriesCount: state.entries.length,
     })),
   )
 
@@ -154,13 +58,14 @@ export function useJournalFiltersModel() {
     })),
   )
 
+  const entriesQuery = useJournalEntriesResource()
   const parsedDate = dateFilterSchema.safeParse({ selectedDate })
 
   return {
     selectedDate,
     sortDirection,
-    isLoading: isEntriesLoading,
-    resultsCount: entriesCount,
+    isLoading: entriesQuery.isPending || entriesQuery.isFetching,
+    resultsCount: entriesQuery.data?.length ?? 0,
     isDateValid: parsedDate.success,
     onDateChange: setSelectedDate,
     onResetDate: resetSelectedDate,
@@ -169,9 +74,8 @@ export function useJournalFiltersModel() {
 }
 
 export function useJournalEntryFormModel() {
-  const { workTypes, editingEntry, isSubmitting, submitError, stopEditing } = useJournalPageStore(
+  const { editingEntry, isSubmitting, submitError, stopEditing } = useJournalPageStore(
     useShallow((state) => ({
-      workTypes: state.workTypes,
       editingEntry: state.editingEntry,
       isSubmitting: state.isSubmitting,
       submitError: state.submitError,
@@ -179,10 +83,11 @@ export function useJournalEntryFormModel() {
     })),
   )
 
+  const workTypesQuery = useWorkTypesResource()
   const { handleSubmit } = useJournalPageActions()
 
   return {
-    workTypes,
+    workTypes: workTypesQuery.data ?? [],
     editingEntry,
     isSubmitting,
     submitError,
@@ -192,28 +97,29 @@ export function useJournalEntryFormModel() {
 }
 
 export function useJournalEntriesTableModel() {
-  const { entries, editingEntry, deletingEntryId, isEntriesLoading, workTypes, startEditing } =
-    useJournalPageStore(
-      useShallow((state) => ({
-        entries: state.entries,
-        editingEntry: state.editingEntry,
-        deletingEntryId: state.deletingEntryId,
-        isEntriesLoading: state.isEntriesLoading,
-        workTypes: state.workTypes,
-        startEditing: state.startEditing,
-      })),
-    )
+  const { editingEntry, deletingEntryId, startEditing } = useJournalPageStore(
+    useShallow((state) => ({
+      editingEntry: state.editingEntry,
+      deletingEntryId: state.deletingEntryId,
+      startEditing: state.startEditing,
+    })),
+  )
 
+  const entriesQuery = useJournalEntriesResource()
+  const workTypesQuery = useWorkTypesResource()
   const { handleDelete } = useJournalPageActions()
 
   const workTypeLabels = useMemo(
-    () => Object.fromEntries(workTypes.map((workType) => [workType.value, workType.label])),
-    [workTypes],
+    () =>
+      Object.fromEntries(
+        (workTypesQuery.data ?? []).map((workType) => [workType.value, workType.label]),
+      ),
+    [workTypesQuery.data],
   )
 
   return {
-    entries,
-    isLoading: isEntriesLoading,
+    entries: entriesQuery.data ?? [],
+    isLoading: entriesQuery.isPending || entriesQuery.isFetching,
     editingEntryId: editingEntry?.id ?? null,
     deletingEntryId,
     workTypeLabels,
@@ -223,35 +129,20 @@ export function useJournalEntriesTableModel() {
 }
 
 export function useJournalPageActions() {
-  const {
-    setEntries,
-    setIsSubmitting,
-    setDeletingEntryId,
-    setSubmitError,
-    setFeedbackMessage,
-    stopEditing,
-  } = useJournalPageStore(
-    useShallow((state) => ({
-      setEntries: state.setEntries,
-      setIsSubmitting: state.setIsSubmitting,
-      setDeletingEntryId: state.setDeletingEntryId,
-      setSubmitError: state.setSubmitError,
-      setFeedbackMessage: state.setFeedbackMessage,
-      stopEditing: state.stopEditing,
-    })),
-  )
+  const { setIsSubmitting, setDeletingEntryId, setSubmitError, setFeedbackMessage, stopEditing } =
+    useJournalPageStore(
+      useShallow((state) => ({
+        setIsSubmitting: state.setIsSubmitting,
+        setDeletingEntryId: state.setDeletingEntryId,
+        setSubmitError: state.setSubmitError,
+        setFeedbackMessage: state.setFeedbackMessage,
+        stopEditing: state.stopEditing,
+      })),
+    )
 
-  async function refreshEntries() {
-    const { selectedDate, sortDirection } = useJournalPageStore.getState()
-    const data = await getJournalEntries({
-      performedAt: selectedDate || undefined,
-      sort: sortDirection,
-    })
-
-    startTransition(() => {
-      setEntries(data)
-    })
-  }
+  const createMutation = useCreateJournalEntryMutation()
+  const updateMutation = useUpdateJournalEntryMutation()
+  const deleteMutation = useDeleteJournalEntryMutation()
 
   async function handleSubmit(values: JournalEntryFormValues) {
     const { editingEntry } = useJournalPageStore.getState()
@@ -262,15 +153,13 @@ export function useJournalPageActions() {
 
     try {
       if (editingEntry) {
-        await updateJournalEntry(editingEntry.id, values)
+        await updateMutation.mutateAsync({ id: editingEntry.id, payload: values })
         stopEditing()
         setFeedbackMessage('Запись успешно обновлена')
       } else {
-        await createJournalEntry(values)
+        await createMutation.mutateAsync(values)
         setFeedbackMessage('Запись успешно добавлена')
       }
-
-      await refreshEntries()
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'Не удалось сохранить запись'))
     } finally {
@@ -290,14 +179,13 @@ export function useJournalPageActions() {
     setFeedbackMessage(null)
 
     try {
-      await deleteJournalEntry(entry.id)
+      await deleteMutation.mutateAsync({ id: entry.id })
 
       if (editingEntry?.id === entry.id) {
         stopEditing()
       }
 
       setFeedbackMessage('Запись удалена')
-      await refreshEntries()
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'Не удалось удалить запись'))
     } finally {
@@ -311,6 +199,31 @@ export function useJournalPageActions() {
   }
 }
 
+function useJournalEntriesResource() {
+  const { selectedDate, sortDirection } = useJournalPageStore(
+    useShallow((state) => ({
+      selectedDate: state.selectedDate,
+      sortDirection: state.sortDirection,
+    })),
+  )
+
+  const deferredSelectedDate = useDeferredValue(selectedDate)
+  const deferredSortDirection = useDeferredValue(sortDirection)
+
+  return useJournalEntriesQuery({
+    performedAt: deferredSelectedDate || undefined,
+    sort: deferredSortDirection,
+  })
+}
+
+function useWorkTypesResource() {
+  return useWorkTypesQuery()
+}
+
 function getErrorMessage(error: unknown, fallbackMessage: string) {
+  if (!error) {
+    return null
+  }
+
   return error instanceof Error ? error.message : fallbackMessage
 }

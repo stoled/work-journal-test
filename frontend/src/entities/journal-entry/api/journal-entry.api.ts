@@ -1,3 +1,5 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
 import { apiRequest } from '@/shared/api/http'
 
 import type {
@@ -40,5 +42,51 @@ export function updateJournalEntry(id: number, payload: JournalEntryUpdatePayloa
 export function deleteJournalEntry(id: number) {
   return apiRequest<{ success: boolean }>(`/journal-entries/${id}`, {
     method: 'DELETE',
+  })
+}
+
+export const journalEntriesQueryKey = {
+  all: ['journal-entries'] as const,
+  list: (query: JournalEntriesQuery) => ['journal-entries', query] as const,
+}
+
+export function useJournalEntriesQuery(query: JournalEntriesQuery) {
+  return useQuery({
+    queryKey: journalEntriesQueryKey.list(query),
+    queryFn: () => getJournalEntries(query),
+  })
+}
+
+export function useCreateJournalEntryMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createJournalEntry,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: journalEntriesQueryKey.all })
+    },
+  })
+}
+
+export function useUpdateJournalEntryMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: JournalEntryUpdatePayload }) =>
+      updateJournalEntry(id, payload),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: journalEntriesQueryKey.all })
+    },
+  })
+}
+
+export function useDeleteJournalEntryMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ id }: { id: number }) => deleteJournalEntry(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: journalEntriesQueryKey.all })
+    },
   })
 }
