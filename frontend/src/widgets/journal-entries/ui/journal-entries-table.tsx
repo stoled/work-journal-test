@@ -85,66 +85,6 @@ export function JournalEntriesTable({
                 </Card>
               ))}
             </div>
-
-            <div className="hidden overflow-x-auto xl:block">
-              <table className="min-w-full border-separate border-spacing-0 overflow-hidden rounded-xl border border-border bg-background text-left text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="px-4 py-3 font-medium">Дата</th>
-                    <th className="px-4 py-3 font-medium">Вид работ</th>
-                    <th className="px-4 py-3 font-medium">Объем</th>
-                    <th className="px-4 py-3 font-medium">Исполнитель</th>
-                    <th className="px-4 py-3 font-medium">Действия</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.map((entry) => (
-                    <tr
-                      key={entry.id}
-                      className="border-t border-border align-middle"
-                    >
-                      <td className="px-4 py-3 font-medium">
-                        {formatHumanDate(entry.performedAt)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {workTypeLabels[entry.workType] ?? entry.workType}
-                      </td>
-                      <td className="px-4 py-3">
-                        {formatVolume(entry.volume)} {entry.unit}
-                      </td>
-                      <td className="px-4 py-3">{entry.performerName}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => onEdit(entry)}
-                          >
-                            <Pencil size={16} />
-                            {editingEntryId === entry.id
-                              ? "Редактируется"
-                              : "Редактировать"}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="sm"
-                            onClick={() => onDelete(entry)}
-                            disabled={deletingEntryId === entry.id}
-                          >
-                            <Trash2 size={16} />
-                            {deletingEntryId === entry.id
-                              ? "Удаление..."
-                              : "Удалить"}
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </>
         )}
       </CardContent>
