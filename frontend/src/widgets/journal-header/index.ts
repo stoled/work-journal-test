@@ -1,0 +1,1 @@
+export { JournalPageHeader } from './ui/journal-page-header'

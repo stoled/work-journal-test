@@ -1,0 +1,1 @@
+export { JournalEntriesTableSection } from './ui/journal-entries-table-section'

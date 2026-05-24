@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 import type { JournalEntry } from '@/entities/journal-entry'
 
-type JournalPageState = {
+type JournalEntryManagementState = {
   editingEntry: JournalEntry | null
   pendingDeleteEntry: JournalEntry | null
   isCreateEntryDialogOpen: boolean
@@ -10,7 +10,7 @@ type JournalPageState = {
   deletingEntryId: number | null
 }
 
-type JournalPageActions = {
+type JournalEntryManagementActions = {
   setCreateEntryDialogOpen: (value: boolean) => void
   setIsSubmitting: (value: boolean) => void
   setDeletingEntryId: (value: number | null) => void
@@ -22,9 +22,9 @@ type JournalPageActions = {
   stopEditing: () => void
 }
 
-type JournalPageStore = JournalPageState & JournalPageActions
+type JournalEntryManagementStore = JournalEntryManagementState & JournalEntryManagementActions
 
-const initialState: JournalPageState = {
+const initialState: JournalEntryManagementState = {
   editingEntry: null,
   pendingDeleteEntry: null,
   isCreateEntryDialogOpen: false,
@@ -32,7 +32,7 @@ const initialState: JournalPageState = {
   deletingEntryId: null,
 }
 
-export const useJournalPageStore = create<JournalPageStore>((set) => ({
+export const useJournalEntryManagementStore = create<JournalEntryManagementStore>((set) => ({
   ...initialState,
   setCreateEntryDialogOpen: (isCreateEntryDialogOpen) => set({ isCreateEntryDialogOpen }),
   setIsSubmitting: (isSubmitting) => set({ isSubmitting }),

@@ -59,12 +59,23 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/widgets/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: ['@/app/*', '@/pages/*'],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/pages/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
-          patterns: ['@/app/*', '@/widgets/*'],
+          patterns: ['@/app/*'],
         },
       ],
     },

@@ -1,3 +1,4 @@
+import { useDeferredValue } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 
 import { useJournalEntriesQuery } from '@/entities/journal-entry'
@@ -21,9 +22,11 @@ export function useJournalFilters() {
     })),
   )
 
+  const deferredSelectedDate = useDeferredValue(selectedDate)
+  const deferredSortDirection = useDeferredValue(sortDirection)
   const entriesQuery = useJournalEntriesQuery({
-    performedAt: selectedDate || undefined,
-    sort: sortDirection,
+    performedAt: deferredSelectedDate || undefined,
+    sort: deferredSortDirection,
   })
   const parsedDate = dateFilterSchema.safeParse({ selectedDate })
 

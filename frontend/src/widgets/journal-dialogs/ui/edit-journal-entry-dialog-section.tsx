@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 
-import { useEditJournalEntryModel } from '../model'
+import { useEditJournalEntryDialog } from '../model/use-edit-journal-entry-dialog'
 
 const JournalEntryForm = lazy(async () => {
   const module = await import('@/features/journal-entry-form')
@@ -17,7 +17,7 @@ const JournalEntryForm = lazy(async () => {
 })
 
 export function EditJournalEntryDialogSection() {
-  const editModel = useEditJournalEntryModel()
+  const editModel = useEditJournalEntryDialog()
 
   return (
     <Dialog open={editModel.isEditDialogOpen} onOpenChange={editModel.onOpenChange}>

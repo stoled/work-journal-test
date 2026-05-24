@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Trash2 } from 'lucide-react'
 
 import {
   AlertDialog,
@@ -10,18 +10,15 @@ import {
   AlertDialogHeader,
   AlertDialogMedia,
   AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
+} from '@/shared/ui/alert-dialog'
 
-import { useDeleteJournalEntryModel } from "../model";
+import { useDeleteJournalEntryDialog } from '../model/use-delete-journal-entry-dialog'
 
 export function DeleteJournalEntryDialogSection() {
-  const deleteModel = useDeleteJournalEntryModel();
+  const deleteModel = useDeleteJournalEntryDialog()
 
   return (
-    <AlertDialog
-      open={deleteModel.isDeleteDialogOpen}
-      onOpenChange={deleteModel.onOpenChange}
-    >
+    <AlertDialog open={deleteModel.isDeleteDialogOpen} onOpenChange={deleteModel.onOpenChange}>
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia className="bg-destructive/10 text-destructive">
@@ -31,15 +28,12 @@ export function DeleteJournalEntryDialogSection() {
           <AlertDialogDescription>
             {deleteModel.pendingDeleteEntry
               ? `Запись за ${deleteModel.pendingDeleteEntry.performedAt} будет удалена без возможности восстановления.`
-              : "Запись будет удалена без возможности восстановления."}
+              : 'Запись будет удалена без возможности восстановления.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <AlertDialogFooter>
-          <AlertDialogCancel
-            disabled={deleteModel.isDeleting}
-            onClick={deleteModel.onCancel}
-          >
+          <AlertDialogCancel disabled={deleteModel.isDeleting} onClick={deleteModel.onCancel}>
             Отмена
           </AlertDialogCancel>
           <AlertDialogAction
@@ -47,10 +41,10 @@ export function DeleteJournalEntryDialogSection() {
             disabled={deleteModel.isDeleting}
             onClick={deleteModel.onConfirm}
           >
-            {deleteModel.isDeleting ? "Удаление..." : "Удалить"}
+            {deleteModel.isDeleting ? 'Удаление...' : 'Удалить'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
+  )
 }

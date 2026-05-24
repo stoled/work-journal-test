@@ -6,27 +6,28 @@ import {
   type JournalEntryFormValues,
   useUpdateJournalEntryMutation,
 } from '@/entities/journal-entry'
-
-import { getErrorMessage } from './get-error-message'
+import { getErrorMessage } from '@/shared/lib/get-error-message'
 import {
   showJournalEntryCreatedToast,
   showJournalEntryDeletedToast,
   showJournalEntryDeleteErrorToast,
   showJournalEntrySaveErrorToast,
   showJournalEntryUpdatedToast,
-} from './journal-toast'
-import { useJournalPageStore } from './journal-page.store'
+} from '@/shared/lib/journal-toast'
 
-export function useJournalPageActions() {
-  const { setIsSubmitting, setDeletingEntryId, stopCreating, stopDeleting, stopEditing } = useJournalPageStore(
-    useShallow((state) => ({
-      setIsSubmitting: state.setIsSubmitting,
-      setDeletingEntryId: state.setDeletingEntryId,
-      stopCreating: state.stopCreating,
-      stopDeleting: state.stopDeleting,
-      stopEditing: state.stopEditing,
-    })),
-  )
+import { useJournalEntryManagementStore } from './journal-entry-management.store'
+
+export function useJournalEntryManagementActions() {
+  const { setIsSubmitting, setDeletingEntryId, stopCreating, stopDeleting, stopEditing } =
+    useJournalEntryManagementStore(
+      useShallow((state) => ({
+        setIsSubmitting: state.setIsSubmitting,
+        setDeletingEntryId: state.setDeletingEntryId,
+        stopCreating: state.stopCreating,
+        stopDeleting: state.stopDeleting,
+        stopEditing: state.stopEditing,
+      })),
+    )
 
   const createMutation = useCreateJournalEntryMutation()
   const updateMutation = useUpdateJournalEntryMutation()
@@ -47,7 +48,7 @@ export function useJournalPageActions() {
   }
 
   async function handleEditSubmit(values: JournalEntryFormValues) {
-    const { editingEntry } = useJournalPageStore.getState()
+    const { editingEntry } = useJournalEntryManagementStore.getState()
 
     if (!editingEntry) {
       return
@@ -67,7 +68,7 @@ export function useJournalPageActions() {
   }
 
   async function handleDeleteConfirm() {
-    const { editingEntry, pendingDeleteEntry } = useJournalPageStore.getState()
+    const { editingEntry, pendingDeleteEntry } = useJournalEntryManagementStore.getState()
 
     if (!pendingDeleteEntry) {
       return

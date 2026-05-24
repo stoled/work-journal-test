@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from '@/shared/ui/dialog'
 
-import { useCreateJournalEntryModel } from '../model'
+import { useCreateJournalEntryDialog } from '../model/use-create-journal-entry-dialog'
 
 const JournalEntryForm = lazy(async () => {
   const module = await import('@/features/journal-entry-form')
@@ -20,13 +20,10 @@ const JournalEntryForm = lazy(async () => {
 })
 
 export function CreateJournalEntryDialogSection() {
-  const createModel = useCreateJournalEntryModel()
+  const createModel = useCreateJournalEntryDialog()
 
   return (
-    <Dialog
-      open={createModel.isCreateEntryDialogOpen}
-      onOpenChange={createModel.onOpenChange}
-    >
+    <Dialog open={createModel.isCreateEntryDialogOpen} onOpenChange={createModel.onOpenChange}>
       <DialogTrigger
         render={
           <Button
