@@ -13,6 +13,7 @@ import type { WorkTypeOption } from '@/entities/work-type'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
+import { Label } from '@/shared/ui/label'
 
 type JournalEntryFormProps = {
   workTypes: WorkTypeOption[]
@@ -155,11 +156,11 @@ type FieldProps = {
 
 function Field({ label, error, children }: FieldProps) {
   return (
-    <label className="grid gap-2 text-sm font-medium text-foreground">
+    <Label className="grid gap-2 text-sm font-medium text-foreground">
       <span>{label}</span>
       {children}
       {error ? <span className="text-sm font-normal text-destructive">{error}</span> : null}
-    </label>
+    </Label>
   )
 }
 
