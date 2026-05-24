@@ -1,26 +1,19 @@
 import { JournalEntryForm } from '@/features/journal-entry-form'
 
-import { useJournalPage } from '../model/use-journal-page'
+import { useJournalEntryFormModel } from '../model/use-journal-page'
 
 export function JournalEntryFormSection() {
-  const {
-    workTypes,
-    editingEntry,
-    isSubmitting,
-    submitError,
-    handleSubmit,
-    stopEditing,
-  } = useJournalPage()
+  const formModel = useJournalEntryFormModel()
 
   return (
     <JournalEntryForm
-      key={editingEntry?.id ?? 'create'}
-      workTypes={workTypes}
-      initialEntry={editingEntry}
-      isSubmitting={isSubmitting}
-      submitError={submitError}
-      onSubmit={handleSubmit}
-      onCancelEdit={stopEditing}
+      key={formModel.editingEntry?.id ?? 'create'}
+      workTypes={formModel.workTypes}
+      initialEntry={formModel.editingEntry}
+      isSubmitting={formModel.isSubmitting}
+      submitError={formModel.submitError}
+      onSubmit={formModel.onSubmit}
+      onCancelEdit={formModel.onCancelEdit}
     />
   )
 }

@@ -2,16 +2,15 @@ import { AlertCircle } from 'lucide-react'
 
 import { Card, CardContent } from '@/shared/ui/card'
 
-import { useJournalPage } from '../model/use-journal-page'
+import { useJournalPageData, useJournalPageStatus } from '../model/use-journal-page'
 import { JournalEntriesTableSection } from './journal-entries-table-section'
 import { JournalEntryFormSection } from './journal-entry-form-section'
 import { JournalFiltersSection } from './journal-filters-section'
 
 export function JournalPage() {
-  const {
-    feedbackMessage,
-    pageErrors,
-  } = useJournalPage()
+  useJournalPageData()
+
+  const { feedbackMessage, pageErrors } = useJournalPageStatus()
 
   return (
     <main className="min-h-screen bg-muted/30 px-4 py-6 md:px-6 lg:px-8">

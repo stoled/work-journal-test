@@ -1,4 +1,5 @@
-import { startTransition, useDeferredValue, useEffect } from 'react'
+import { startTransition, useDeferredValue, useEffect, useMemo } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 
 import {
   createJournalEntry,
@@ -8,55 +9,36 @@ import {
 } from '@/entities/journal-entry'
 import type { JournalEntry } from '@/entities/journal-entry'
 import { getWorkTypes } from '@/entities/work-type'
-import type { SortDirection } from '@/shared/lib/sort-direction'
 import type { JournalEntryFormValues } from '@/features/journal-entry-form'
 
 import { dateFilterSchema } from './date-filter.schema'
 import { useJournalPageStore } from './journal-page.store'
 
-export function useJournalPage() {
+export function useJournalPageData() {
   const {
     selectedDate,
     sortDirection,
-    entries,
-    workTypes,
-    editingEntry,
-    isEntriesLoading,
-    isWorkTypesLoading,
-    isSubmitting,
-    deletingEntryId,
-    entriesError,
-    workTypesError,
-    submitError,
-    feedbackMessage,
-    setSelectedDate,
-    toggleSortDirection,
-    resetSelectedDate,
     setEntries,
     setWorkTypes,
     setIsEntriesLoading,
     setIsWorkTypesLoading,
-    setIsSubmitting,
-    setDeletingEntryId,
     setEntriesError,
     setWorkTypesError,
-    setSubmitError,
-    setFeedbackMessage,
-    startEditing,
-    stopEditing,
-  } = useJournalPageStore()
+  } = useJournalPageStore(
+    useShallow((state) => ({
+      selectedDate: state.selectedDate,
+      sortDirection: state.sortDirection,
+      setEntries: state.setEntries,
+      setWorkTypes: state.setWorkTypes,
+      setIsEntriesLoading: state.setIsEntriesLoading,
+      setIsWorkTypesLoading: state.setIsWorkTypesLoading,
+      setEntriesError: state.setEntriesError,
+      setWorkTypesError: state.setWorkTypesError,
+    })),
+  )
 
   const deferredSelectedDate = useDeferredValue(selectedDate)
   const deferredSortDirection = useDeferredValue(sortDirection)
-  const parsedDate = dateFilterSchema.safeParse({ selectedDate })
-
-  const workTypeLabels = Object.fromEntries(
-    workTypes.map((workType) => [workType.value, workType.label]),
-  )
-
-  const pageErrors = [workTypesError, entriesError].filter(
-    (error): error is string => Boolean(error),
-  )
 
   useEffect(() => {
     let ignore = false
@@ -87,7 +69,7 @@ export function useJournalPage() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [setIsWorkTypesLoading, setWorkTypesError, setWorkTypes])
 
   useEffect(() => {
     let ignore = false
@@ -123,12 +105,147 @@ export function useJournalPage() {
     return () => {
       ignore = true
     }
-  }, [deferredSelectedDate, deferredSortDirection])
+  }, [
+    deferredSelectedDate,
+    deferredSortDirection,
+    setEntries,
+    setEntriesError,
+    setIsEntriesLoading,
+  ])
+}
+
+export function useJournalPageStatus() {
+  const { selectedDate, feedbackMessage, entriesError, workTypesError } = useJournalPageStore(
+    useShallow((state) => ({
+      selectedDate: state.selectedDate,
+      feedbackMessage: state.feedbackMessage,
+      entriesError: state.entriesError,
+      workTypesError: state.workTypesError,
+    })),
+  )
+
+  const parsedDate = dateFilterSchema.safeParse({ selectedDate })
+  const pageErrors = [workTypesError, entriesError].filter(
+    (error): error is string => Boolean(error),
+  )
+
+  return {
+    feedbackMessage,
+    pageErrors,
+    isDateValid: parsedDate.success,
+  }
+}
+
+export function useJournalFiltersModel() {
+  const { selectedDate, sortDirection, isEntriesLoading, entriesCount } = useJournalPageStore(
+    useShallow((state) => ({
+      selectedDate: state.selectedDate,
+      sortDirection: state.sortDirection,
+      isEntriesLoading: state.isEntriesLoading,
+      entriesCount: state.entries.length,
+    })),
+  )
+
+  const { setSelectedDate, resetSelectedDate, toggleSortDirection } = useJournalPageStore(
+    useShallow((state) => ({
+      setSelectedDate: state.setSelectedDate,
+      resetSelectedDate: state.resetSelectedDate,
+      toggleSortDirection: state.toggleSortDirection,
+    })),
+  )
+
+  const parsedDate = dateFilterSchema.safeParse({ selectedDate })
+
+  return {
+    selectedDate,
+    sortDirection,
+    isLoading: isEntriesLoading,
+    resultsCount: entriesCount,
+    isDateValid: parsedDate.success,
+    onDateChange: setSelectedDate,
+    onResetDate: resetSelectedDate,
+    onToggleSort: toggleSortDirection,
+  }
+}
+
+export function useJournalEntryFormModel() {
+  const { workTypes, editingEntry, isSubmitting, submitError, stopEditing } = useJournalPageStore(
+    useShallow((state) => ({
+      workTypes: state.workTypes,
+      editingEntry: state.editingEntry,
+      isSubmitting: state.isSubmitting,
+      submitError: state.submitError,
+      stopEditing: state.stopEditing,
+    })),
+  )
+
+  const { handleSubmit } = useJournalPageActions()
+
+  return {
+    workTypes,
+    editingEntry,
+    isSubmitting,
+    submitError,
+    onSubmit: handleSubmit,
+    onCancelEdit: stopEditing,
+  }
+}
+
+export function useJournalEntriesTableModel() {
+  const { entries, editingEntry, deletingEntryId, isEntriesLoading, workTypes, startEditing } =
+    useJournalPageStore(
+      useShallow((state) => ({
+        entries: state.entries,
+        editingEntry: state.editingEntry,
+        deletingEntryId: state.deletingEntryId,
+        isEntriesLoading: state.isEntriesLoading,
+        workTypes: state.workTypes,
+        startEditing: state.startEditing,
+      })),
+    )
+
+  const { handleDelete } = useJournalPageActions()
+
+  const workTypeLabels = useMemo(
+    () => Object.fromEntries(workTypes.map((workType) => [workType.value, workType.label])),
+    [workTypes],
+  )
+
+  return {
+    entries,
+    isLoading: isEntriesLoading,
+    editingEntryId: editingEntry?.id ?? null,
+    deletingEntryId,
+    workTypeLabels,
+    onEdit: startEditing,
+    onDelete: handleDelete,
+  }
+}
+
+export function useJournalPageActions() {
+  const {
+    setEntries,
+    setIsSubmitting,
+    setDeletingEntryId,
+    setSubmitError,
+    setFeedbackMessage,
+    stopEditing,
+  } = useJournalPageStore(
+    useShallow((state) => ({
+      setEntries: state.setEntries,
+      setIsSubmitting: state.setIsSubmitting,
+      setDeletingEntryId: state.setDeletingEntryId,
+      setSubmitError: state.setSubmitError,
+      setFeedbackMessage: state.setFeedbackMessage,
+      stopEditing: state.stopEditing,
+    })),
+  )
 
   async function refreshEntries() {
+    const { selectedDate, sortDirection } = useJournalPageStore.getState()
     const data = await getJournalEntries({
       performedAt: selectedDate || undefined,
-      sort: sortDirection as SortDirection,
+      sort: sortDirection,
     })
 
     startTransition(() => {
@@ -137,6 +254,8 @@ export function useJournalPage() {
   }
 
   async function handleSubmit(values: JournalEntryFormValues) {
+    const { editingEntry } = useJournalPageStore.getState()
+
     setIsSubmitting(true)
     setSubmitError(null)
     setFeedbackMessage(null)
@@ -160,6 +279,8 @@ export function useJournalPage() {
   }
 
   async function handleDelete(entry: JournalEntry) {
+    const { editingEntry } = useJournalPageStore.getState()
+
     if (!window.confirm(`Удалить запись за ${entry.performedAt}?`)) {
       return
     }
@@ -185,25 +306,6 @@ export function useJournalPage() {
   }
 
   return {
-    selectedDate,
-    sortDirection,
-    entries,
-    workTypes,
-    editingEntry,
-    isEntriesLoading,
-    isWorkTypesLoading,
-    isSubmitting,
-    deletingEntryId,
-    submitError,
-    feedbackMessage,
-    workTypeLabels,
-    pageErrors,
-    isDateValid: parsedDate.success,
-    setSelectedDate,
-    toggleSortDirection,
-    resetSelectedDate,
-    startEditing,
-    stopEditing,
     handleSubmit,
     handleDelete,
   }
