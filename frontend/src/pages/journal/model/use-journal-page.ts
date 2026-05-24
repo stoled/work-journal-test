@@ -1,4 +1,4 @@
-import { startTransition, useDeferredValue, useEffect, useState } from 'react'
+import { startTransition, useDeferredValue, useEffect } from 'react'
 
 import {
   createJournalEntry,
@@ -9,25 +9,42 @@ import {
 import type { JournalEntry } from '@/entities/journal-entry'
 import { getWorkTypes } from '@/entities/work-type'
 import type { SortDirection } from '@/shared/lib/sort-direction'
-import type { WorkTypeOption } from '@/entities/work-type'
 import type { JournalEntryFormValues } from '@/features/journal-entry-form'
 
 import { dateFilterSchema } from './date-filter.schema'
+import { useJournalPageStore } from './journal-page.store'
 
 export function useJournalPage() {
-  const [selectedDate, setSelectedDate] = useState('')
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc')
-  const [entries, setEntries] = useState<JournalEntry[]>([])
-  const [workTypes, setWorkTypes] = useState<WorkTypeOption[]>([])
-  const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null)
-  const [isEntriesLoading, setIsEntriesLoading] = useState(true)
-  const [isWorkTypesLoading, setIsWorkTypesLoading] = useState(true)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [deletingEntryId, setDeletingEntryId] = useState<number | null>(null)
-  const [entriesError, setEntriesError] = useState<string | null>(null)
-  const [workTypesError, setWorkTypesError] = useState<string | null>(null)
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null)
+  const {
+    selectedDate,
+    sortDirection,
+    entries,
+    workTypes,
+    editingEntry,
+    isEntriesLoading,
+    isWorkTypesLoading,
+    isSubmitting,
+    deletingEntryId,
+    entriesError,
+    workTypesError,
+    submitError,
+    feedbackMessage,
+    setSelectedDate,
+    toggleSortDirection,
+    resetSelectedDate,
+    setEntries,
+    setWorkTypes,
+    setIsEntriesLoading,
+    setIsWorkTypesLoading,
+    setIsSubmitting,
+    setDeletingEntryId,
+    setEntriesError,
+    setWorkTypesError,
+    setSubmitError,
+    setFeedbackMessage,
+    startEditing,
+    stopEditing,
+  } = useJournalPageStore()
 
   const deferredSelectedDate = useDeferredValue(selectedDate)
   const deferredSortDirection = useDeferredValue(sortDirection)
@@ -111,7 +128,7 @@ export function useJournalPage() {
   async function refreshEntries() {
     const data = await getJournalEntries({
       performedAt: selectedDate || undefined,
-      sort: sortDirection,
+      sort: sortDirection as SortDirection,
     })
 
     startTransition(() => {
@@ -127,7 +144,7 @@ export function useJournalPage() {
     try {
       if (editingEntry) {
         await updateJournalEntry(editingEntry.id, values)
-        setEditingEntry(null)
+        stopEditing()
         setFeedbackMessage('Запись успешно обновлена')
       } else {
         await createJournalEntry(values)
@@ -155,7 +172,7 @@ export function useJournalPage() {
       await deleteJournalEntry(entry.id)
 
       if (editingEntry?.id === entry.id) {
-        setEditingEntry(null)
+        stopEditing()
       }
 
       setFeedbackMessage('Запись удалена')
@@ -183,18 +200,10 @@ export function useJournalPage() {
     pageErrors,
     isDateValid: parsedDate.success,
     setSelectedDate,
-    toggleSortDirection: () =>
-      setSortDirection((current) => (current === 'desc' ? 'asc' : 'desc')),
-    resetSelectedDate: () => setSelectedDate(''),
-    startEditing: (entry: JournalEntry) => {
-      setEditingEntry(entry)
-      setSubmitError(null)
-      setFeedbackMessage(null)
-    },
-    stopEditing: () => {
-      setEditingEntry(null)
-      setSubmitError(null)
-    },
+    toggleSortDirection,
+    resetSelectedDate,
+    startEditing,
+    stopEditing,
     handleSubmit,
     handleDelete,
   }
