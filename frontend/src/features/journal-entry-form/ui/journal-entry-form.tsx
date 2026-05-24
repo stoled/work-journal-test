@@ -2,17 +2,17 @@ import { useState } from 'react'
 import { Save } from 'lucide-react'
 import { z } from 'zod'
 
-import type { JournalEntry } from '@/entities/journal-entry'
-import type { WorkTypeOption } from '@/entities/work-type'
-import { Button } from '@/shared/ui/button'
-import { DatePicker } from '@/shared/ui/date-picker'
-
 import {
   getJournalEntryFormState,
   journalEntryFormSchema,
+  type JournalEntry,
   type JournalEntryFormState,
   type JournalEntryFormValues,
-} from '../model/journal-entry-form.schema'
+} from '@/entities/journal-entry'
+import type { WorkTypeOption } from '@/entities/work-type'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { Button } from '@/shared/ui/button'
+import { DatePicker } from '@/shared/ui/date-picker'
 
 type JournalEntryFormProps = {
   workTypes: WorkTypeOption[]
@@ -128,9 +128,10 @@ export function JournalEntryForm({
       </Field>
 
       {submitError ? (
-        <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {submitError}
-        </p>
+        <Alert variant="destructive">
+          <AlertTitle>Не удалось сохранить запись</AlertTitle>
+          <AlertDescription>{submitError}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="flex flex-wrap gap-3">

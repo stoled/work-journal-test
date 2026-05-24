@@ -25,3 +25,13 @@ export type JournalEntryPayload = {
 }
 
 export type JournalEntryUpdatePayload = Partial<JournalEntryPayload>
+
+export type JournalEntryFormValues = JournalEntryPayload
+
+export type JournalEntryFormState = {
+  performedAt: string
+  workType: string
+  volume: string
+  unit: string
+  performerName: string
+}

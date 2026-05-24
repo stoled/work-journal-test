@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from '@/shared/ui/dialog'
 
-import { useCreateJournalEntryModel } from '../model/use-journal-page'
+import { useCreateJournalEntryModel } from '../model'
 
 export function CreateJournalEntryDialogSection() {
   const createModel = useCreateJournalEntryModel()

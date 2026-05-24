@@ -1,9 +1,8 @@
 import { Pencil, Trash2 } from 'lucide-react'
 
+import type { JournalEntry } from '@/entities/journal-entry'
 import { Button } from '@/shared/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card'
-
-import type { JournalEntry } from '../model/types'
 
 type JournalEntriesTableProps = {
   entries: JournalEntry[]
@@ -36,7 +35,7 @@ export function JournalEntriesTable({
         {isLoading ? (
           <EmptyState message="Загружаем журнал работ из backend..." />
         ) : entries.length === 0 ? (
-          <EmptyState message="Записей пока нет. Создайте первую запись через форму слева." />
+          <EmptyState message="Записей пока нет. Добавьте первую запись через кнопку создания." />
         ) : (
           <>
             <div className="grid gap-4 xl:hidden">
@@ -47,18 +46,18 @@ export function JournalEntriesTable({
                       <div className="space-y-1">
                         <div className="font-medium">{entry.performedAt}</div>
                         <div className="text-sm text-muted-foreground">
-                        {workTypeLabels[entry.workType] ?? entry.workType}
+                          {workTypeLabels[entry.workType] ?? entry.workType}
                         </div>
                       </div>
                       <div className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
-                      {formatVolume(entry.volume)} {entry.unit}
+                        {formatVolume(entry.volume)} {entry.unit}
                       </div>
                     </div>
                     <div className="text-sm text-muted-foreground">Исполнитель: {entry.performerName}</div>
                     <div className="flex flex-wrap gap-2">
                       <Button type="button" variant="outline" size="sm" onClick={() => onEdit(entry)}>
-                      <Pencil size={16} />
-                      Редактировать
+                        <Pencil size={16} />
+                        Редактировать
                       </Button>
                       <Button
                         type="button"
@@ -67,8 +66,8 @@ export function JournalEntriesTable({
                         onClick={() => onDelete(entry)}
                         disabled={deletingEntryId === entry.id}
                       >
-                      <Trash2 size={16} />
-                      {deletingEntryId === entry.id ? 'Удаление...' : 'Удалить'}
+                        <Trash2 size={16} />
+                        {deletingEntryId === entry.id ? 'Удаление...' : 'Удалить'}
                       </Button>
                     </div>
                   </CardContent>
@@ -91,8 +90,12 @@ export function JournalEntriesTable({
                   {entries.map((entry) => (
                     <tr key={entry.id} className="border-t border-border align-middle">
                       <td className="px-4 py-3 font-medium">{entry.performedAt}</td>
-                      <td className="px-4 py-3 text-muted-foreground">{workTypeLabels[entry.workType] ?? entry.workType}</td>
-                      <td className="px-4 py-3">{formatVolume(entry.volume)} {entry.unit}</td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {workTypeLabels[entry.workType] ?? entry.workType}
+                      </td>
+                      <td className="px-4 py-3">
+                        {formatVolume(entry.volume)} {entry.unit}
+                      </td>
                       <td className="px-4 py-3 text-muted-foreground">{entry.performerName}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-2">

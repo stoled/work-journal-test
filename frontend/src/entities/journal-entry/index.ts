@@ -12,7 +12,9 @@ export {
 export type {
   JournalEntriesQuery,
   JournalEntry,
+  JournalEntryFormState,
+  JournalEntryFormValues,
   JournalEntryPayload,
   JournalEntryUpdatePayload,
 } from './model/types'
-export { JournalEntriesTable } from './ui/journal-entries-table'
+export { getJournalEntryFormState, journalEntryFormSchema } from './model/form'

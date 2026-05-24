@@ -1,10 +1,10 @@
 import { AlertCircle } from 'lucide-react'
 
-import { Card, CardContent } from '@/shared/ui/card'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 
+import { useJournalPageData, useJournalPageStatus } from '../model'
 import { CreateJournalEntryDialogSection } from './create-journal-entry-dialog-section'
 import { EditJournalEntryDialogSection } from './edit-journal-entry-dialog-section'
-import { useJournalPageData, useJournalPageStatus } from '../model/use-journal-page'
 import { JournalEntriesTableSection } from './journal-entries-table-section'
 import { JournalFiltersSection } from './journal-filters-section'
 
@@ -20,24 +20,25 @@ export function JournalPage() {
           <JournalFiltersSection />
 
           {feedbackMessage ? (
-            <Card size="sm" className="border border-primary/20 bg-primary/5 text-primary shadow-none">
-              <CardContent className="py-4">{feedbackMessage}</CardContent>
-            </Card>
+            <Alert className="border-primary/20 bg-primary/5 text-primary">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Готово</AlertTitle>
+              <AlertDescription>{feedbackMessage}</AlertDescription>
+            </Alert>
           ) : null}
 
           {pageErrors.length > 0 ? (
-            <Card size="sm" className="border border-destructive/30 bg-destructive/5 text-destructive shadow-none">
-              <CardContent className="py-4">
-                <div className="flex items-start gap-3">
-                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
-                  <div className="space-y-1">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Не удалось загрузить данные</AlertTitle>
+              <AlertDescription>
+                <div className="space-y-1">
                   {pageErrors.map((error) => (
                     <p key={error}>{error}</p>
                   ))}
                 </div>
-                </div>
-              </CardContent>
-            </Card>
+              </AlertDescription>
+            </Alert>
           ) : null}
 
           <CreateJournalEntryDialogSection />

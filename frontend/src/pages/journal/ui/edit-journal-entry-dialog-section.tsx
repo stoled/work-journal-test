@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 
-import { useEditJournalEntryModel } from '../model/use-journal-page'
+import { useEditJournalEntryModel } from '../model'
 
 export function EditJournalEntryDialogSection() {
   const editModel = useEditJournalEntryModel()

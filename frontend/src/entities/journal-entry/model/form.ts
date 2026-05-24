@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import type { JournalEntryFormState, JournalEntryFormValues } from './types'
+
 function isValidCalendarDate(value: string) {
   const [year, month, day] = value.split('-').map(Number)
 
@@ -33,16 +35,6 @@ export const journalEntryFormSchema = z.object({
     .min(1, 'Укажите ФИО исполнителя')
     .max(120, 'Не более 120 символов'),
 })
-
-export type JournalEntryFormValues = z.infer<typeof journalEntryFormSchema>
-
-export type JournalEntryFormState = {
-  performedAt: string
-  workType: string
-  volume: string
-  unit: string
-  performerName: string
-}
 
 export function getJournalEntryFormState(
   values?: Partial<JournalEntryFormValues>,
