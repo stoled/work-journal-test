@@ -3,7 +3,6 @@ import { lazy, Suspense } from 'react'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/shared/ui/dialog'
@@ -21,12 +20,9 @@ export function EditJournalEntryDialogSection() {
 
   return (
     <Dialog open={editModel.isEditDialogOpen} onOpenChange={editModel.onOpenChange}>
-      <DialogContent className="max-h-[min(90vh,860px)] max-w-3xl overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Обновить запись журнала</DialogTitle>
-          <DialogDescription>
-            Изменения сохраняются через backend API и сразу отражаются в журнале.
-          </DialogDescription>
         </DialogHeader>
 
         {editModel.editingEntry ? (
@@ -35,7 +31,7 @@ export function EditJournalEntryDialogSection() {
               key={editModel.editingEntry.id}
               initialEntry={editModel.editingEntry}
               isSubmitting={editModel.isSubmitting}
-              submitLabel="Сохранить изменения"
+              submitLabel="Сохранить запись"
               onSubmit={editModel.onSubmit}
               onCancel={editModel.onCancel}
             />

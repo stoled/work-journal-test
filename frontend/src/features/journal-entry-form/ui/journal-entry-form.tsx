@@ -42,6 +42,7 @@ export function JournalEntryForm({
     initialEntry,
     onSubmit,
   })
+  const selectedWorkTypeLabel = workTypes.find((option) => option.value === values.workType)?.label
 
   return (
     <form className="space-y-6" onSubmit={handleSubmit}>
@@ -59,7 +60,9 @@ export function JournalEntryForm({
             onValueChange={(nextValue) => updateField('workType', nextValue ?? '')}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Выберите из справочника" />
+              <SelectValue placeholder="Выберите из справочника">
+                {selectedWorkTypeLabel ?? values.workType}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {workTypes.map((option) => (

@@ -1,5 +1,7 @@
 import { toast } from 'sonner'
 
+import { formatHumanDate } from '@/shared/lib/date'
+
 export function showJournalEntryCreatedToast() {
   toast.success('Запись успешно добавлена', {
     description: 'Новая запись появилась в журнале.',
@@ -14,7 +16,7 @@ export function showJournalEntryUpdatedToast() {
 
 export function showJournalEntryDeletedToast(performedAt: string) {
   toast.success('Запись удалена', {
-    description: `Удалена запись за ${performedAt}.`,
+    description: `Удалена запись за ${formatHumanDate(performedAt)}.`,
   })
 }
 
