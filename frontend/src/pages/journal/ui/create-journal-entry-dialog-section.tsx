@@ -44,7 +44,6 @@ export function CreateJournalEntryDialogSection() {
           workTypes={createModel.workTypes}
           initialEntry={null}
           isSubmitting={createModel.isSubmitting}
-          submitError={createModel.submitError}
           submitLabel="Добавить запись"
           onSubmit={createModel.onSubmit}
           onCancel={createModel.onCancel}

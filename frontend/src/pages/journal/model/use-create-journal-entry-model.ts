@@ -5,17 +5,10 @@ import { useJournalPageActions } from './use-journal-page-actions'
 import { useWorkTypesResource } from './use-journal-page-resources'
 
 export function useCreateJournalEntryModel() {
-  const {
-    isCreateEntryDialogOpen,
-    isSubmitting,
-    submitError,
-    startCreating,
-    stopCreating,
-  } = useJournalPageStore(
+  const { isCreateEntryDialogOpen, isSubmitting, startCreating, stopCreating } = useJournalPageStore(
     useShallow((state) => ({
       isCreateEntryDialogOpen: state.isCreateEntryDialogOpen,
       isSubmitting: state.isSubmitting,
-      submitError: state.submitError,
       startCreating: state.startCreating,
       stopCreating: state.stopCreating,
     })),
@@ -28,7 +21,6 @@ export function useCreateJournalEntryModel() {
     workTypes: workTypesQuery.data ?? [],
     isCreateEntryDialogOpen,
     isSubmitting,
-    submitError,
     onCreateClick: startCreating,
     onOpenChange: (open: boolean) => {
       if (open) {

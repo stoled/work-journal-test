@@ -1,4 +1,5 @@
 export { useCreateJournalEntryModel } from './use-create-journal-entry-model'
+export { useDeleteJournalEntryModel } from './use-delete-journal-entry-model'
 export { useEditJournalEntryModel } from './use-edit-journal-entry-model'
 export { useJournalEntriesTableModel } from './use-journal-entries-table-model'
 export { useJournalFiltersModel } from './use-journal-filters-model'

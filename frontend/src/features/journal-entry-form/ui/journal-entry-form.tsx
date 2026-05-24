@@ -10,7 +10,6 @@ import {
   type JournalEntryFormValues,
 } from '@/entities/journal-entry'
 import type { WorkTypeOption } from '@/entities/work-type'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Label } from '@/shared/ui/label'
@@ -19,7 +18,6 @@ type JournalEntryFormProps = {
   workTypes: WorkTypeOption[]
   initialEntry: JournalEntry | null
   isSubmitting: boolean
-  submitError: string | null
   submitLabel: string
   onSubmit: (values: JournalEntryFormValues) => Promise<void>
   onCancel: () => void
@@ -31,7 +29,6 @@ export function JournalEntryForm({
   workTypes,
   initialEntry,
   isSubmitting,
-  submitError,
   submitLabel,
   onSubmit,
   onCancel,
@@ -127,14 +124,6 @@ export function JournalEntryForm({
           placeholder="Иванов Иван Иванович"
         />
       </Field>
-
-      {submitError ? (
-        <Alert variant="destructive">
-          <AlertTitle>Не удалось сохранить запись</AlertTitle>
-          <AlertDescription>{submitError}</AlertDescription>
-        </Alert>
-      ) : null}
-
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={isSubmitting || workTypes.length === 0}>
           <Save size={16} />

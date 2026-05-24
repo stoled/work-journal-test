@@ -28,7 +28,6 @@ export function EditJournalEntryDialogSection() {
             workTypes={editModel.workTypes}
             initialEntry={editModel.editingEntry}
             isSubmitting={editModel.isSubmitting}
-            submitError={editModel.submitError}
             submitLabel="Сохранить изменения"
             onSubmit={editModel.onSubmit}
             onCancel={editModel.onCancel}

@@ -3,29 +3,27 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   useCreateJournalEntryMutation,
   useDeleteJournalEntryMutation,
-  type JournalEntry,
   type JournalEntryFormValues,
   useUpdateJournalEntryMutation,
 } from '@/entities/journal-entry'
 
 import { getErrorMessage } from './get-error-message'
+import {
+  showJournalEntryCreatedToast,
+  showJournalEntryDeletedToast,
+  showJournalEntryDeleteErrorToast,
+  showJournalEntrySaveErrorToast,
+  showJournalEntryUpdatedToast,
+} from './journal-toast'
 import { useJournalPageStore } from './journal-page.store'
 
 export function useJournalPageActions() {
-  const {
-    setIsSubmitting,
-    setDeletingEntryId,
-    setSubmitError,
-    setFeedbackMessage,
-    stopCreating,
-    stopEditing,
-  } = useJournalPageStore(
+  const { setIsSubmitting, setDeletingEntryId, stopCreating, stopDeleting, stopEditing } = useJournalPageStore(
     useShallow((state) => ({
       setIsSubmitting: state.setIsSubmitting,
       setDeletingEntryId: state.setDeletingEntryId,
-      setSubmitError: state.setSubmitError,
-      setFeedbackMessage: state.setFeedbackMessage,
       stopCreating: state.stopCreating,
+      stopDeleting: state.stopDeleting,
       stopEditing: state.stopEditing,
     })),
   )
@@ -36,15 +34,13 @@ export function useJournalPageActions() {
 
   async function handleCreateSubmit(values: JournalEntryFormValues) {
     setIsSubmitting(true)
-    setSubmitError(null)
-    setFeedbackMessage(null)
 
     try {
       await createMutation.mutateAsync(values)
       stopCreating()
-      setFeedbackMessage('Запись успешно добавлена')
+      showJournalEntryCreatedToast()
     } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Не удалось сохранить запись'))
+      showJournalEntrySaveErrorToast(getErrorMessage(error, 'Не удалось сохранить запись'))
     } finally {
       setIsSubmitting(false)
     }
@@ -58,49 +54,46 @@ export function useJournalPageActions() {
     }
 
     setIsSubmitting(true)
-    setSubmitError(null)
-    setFeedbackMessage(null)
 
     try {
       await updateMutation.mutateAsync({ id: editingEntry.id, payload: values })
       stopEditing()
-      setFeedbackMessage('Запись успешно обновлена')
+      showJournalEntryUpdatedToast()
     } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Не удалось сохранить запись'))
+      showJournalEntrySaveErrorToast(getErrorMessage(error, 'Не удалось сохранить запись'))
     } finally {
       setIsSubmitting(false)
     }
   }
 
-  async function handleDelete(entry: JournalEntry) {
-    const { editingEntry } = useJournalPageStore.getState()
+  async function handleDeleteConfirm() {
+    const { editingEntry, pendingDeleteEntry } = useJournalPageStore.getState()
 
-    if (!window.confirm(`Удалить запись за ${entry.performedAt}?`)) {
+    if (!pendingDeleteEntry) {
       return
     }
 
-    setDeletingEntryId(entry.id)
-    setSubmitError(null)
-    setFeedbackMessage(null)
+    setDeletingEntryId(pendingDeleteEntry.id)
 
     try {
-      await deleteMutation.mutateAsync({ id: entry.id })
+      await deleteMutation.mutateAsync({ id: pendingDeleteEntry.id })
 
-      if (editingEntry?.id === entry.id) {
+      if (editingEntry?.id === pendingDeleteEntry.id) {
         stopEditing()
       }
 
-      setFeedbackMessage('Запись удалена')
+      showJournalEntryDeletedToast(pendingDeleteEntry.performedAt)
     } catch (error) {
-      setSubmitError(getErrorMessage(error, 'Не удалось удалить запись'))
+      showJournalEntryDeleteErrorToast(getErrorMessage(error, 'Не удалось удалить запись'))
     } finally {
       setDeletingEntryId(null)
+      stopDeleting()
     }
   }
 
   return {
     handleCreateSubmit,
     handleEditSubmit,
-    handleDelete,
+    handleDeleteConfirm,
   }
 }

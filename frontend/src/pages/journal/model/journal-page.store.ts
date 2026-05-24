@@ -7,11 +7,10 @@ type JournalPageState = {
   selectedDate: string
   sortDirection: SortDirection
   editingEntry: JournalEntry | null
+  pendingDeleteEntry: JournalEntry | null
   isCreateEntryDialogOpen: boolean
   isSubmitting: boolean
   deletingEntryId: number | null
-  submitError: string | null
-  feedbackMessage: string | null
 }
 
 type JournalPageActions = {
@@ -21,8 +20,8 @@ type JournalPageActions = {
   setCreateEntryDialogOpen: (value: boolean) => void
   setIsSubmitting: (value: boolean) => void
   setDeletingEntryId: (value: number | null) => void
-  setSubmitError: (value: string | null) => void
-  setFeedbackMessage: (value: string | null) => void
+  startDeleting: (entry: JournalEntry) => void
+  stopDeleting: () => void
   startCreating: () => void
   stopCreating: () => void
   startEditing: (entry: JournalEntry) => void
@@ -35,11 +34,10 @@ const initialState: JournalPageState = {
   selectedDate: '',
   sortDirection: 'desc',
   editingEntry: null,
+  pendingDeleteEntry: null,
   isCreateEntryDialogOpen: false,
   isSubmitting: false,
   deletingEntryId: null,
-  submitError: null,
-  feedbackMessage: null,
 }
 
 export const useJournalPageStore = create<JournalPageStore>((set) => ({
@@ -53,29 +51,23 @@ export const useJournalPageStore = create<JournalPageStore>((set) => ({
   setCreateEntryDialogOpen: (isCreateEntryDialogOpen) => set({ isCreateEntryDialogOpen }),
   setIsSubmitting: (isSubmitting) => set({ isSubmitting }),
   setDeletingEntryId: (deletingEntryId) => set({ deletingEntryId }),
-  setSubmitError: (submitError) => set({ submitError }),
-  setFeedbackMessage: (feedbackMessage) => set({ feedbackMessage }),
+  startDeleting: (pendingDeleteEntry) => set({ pendingDeleteEntry }),
+  stopDeleting: () => set({ pendingDeleteEntry: null }),
   startCreating: () =>
     set({
       editingEntry: null,
       isCreateEntryDialogOpen: true,
-      submitError: null,
-      feedbackMessage: null,
     }),
   stopCreating: () =>
     set({
       isCreateEntryDialogOpen: false,
-      submitError: null,
     }),
   startEditing: (editingEntry) =>
     set({
       editingEntry,
-      submitError: null,
-      feedbackMessage: null,
     }),
   stopEditing: () =>
     set({
       editingEntry: null,
-      submitError: null,
     }),
 }))
