@@ -39,21 +39,21 @@ export function JournalEntriesTable({
           <>
             <div className="grid gap-4">
               {entries.map((entry) => (
-                <Card key={entry.id} size="sm">
+                <Card key={entry.id}>
                   <CardContent className="flex flex-col gap-2">
-                    <div className="text-sm font-semibold">
+                    <div className="font-semibold">
                       {workTypeLabels[entry.workType] ?? entry.workType}
                     </div>
 
-                    <div className="font-medium">
+                    <div>
                       Дата выполнения: {formatHumanDate(entry.performedAt)}
                     </div>
 
-                    <div className="text-sm">
+                    <div>
                       Объём работ: {formatVolume(entry.volume)} {entry.unit}
                     </div>
 
-                    <div className="text-sm">
+                    <div>
                       Исполнитель: {entry.performerName}
                     </div>
 
@@ -61,7 +61,6 @@ export function JournalEntriesTable({
                       <Button
                         type="button"
                         variant="outline"
-                        size="sm"
                         onClick={() => onEdit(entry)}
                       >
                         <Pencil size={16} />
@@ -71,7 +70,6 @@ export function JournalEntriesTable({
                       <Button
                         type="button"
                         variant="destructive"
-                        size="sm"
                         onClick={() => onDelete(entry)}
                         disabled={deletingEntryId === entry.id}
                       >
