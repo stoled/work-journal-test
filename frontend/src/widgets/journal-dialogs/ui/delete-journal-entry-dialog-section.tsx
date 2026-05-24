@@ -1,6 +1,5 @@
-import { Trash2 } from "lucide-react";
+import { formatHumanDate } from '@/shared/lib/date'
 
-import { formatHumanDate } from "@/shared/lib/date";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -9,14 +8,13 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogMedia,
   AlertDialogTitle,
-} from "@/shared/ui/alert-dialog";
+} from '@/shared/ui/alert-dialog'
 
-import { useDeleteJournalEntryDialog } from "../model/use-delete-journal-entry-dialog";
+import { useDeleteJournalEntryDialog } from '../model/use-delete-journal-entry-dialog'
 
 export function DeleteJournalEntryDialogSection() {
-  const deleteModel = useDeleteJournalEntryDialog();
+  const deleteModel = useDeleteJournalEntryDialog()
 
   return (
     <AlertDialog
@@ -29,11 +27,11 @@ export function DeleteJournalEntryDialogSection() {
           <AlertDialogDescription>
             {deleteModel.pendingDeleteEntry
               ? `Запись за ${formatHumanDate(deleteModel.pendingDeleteEntry.performedAt)} будет удалена без возможности восстановления.`
-              : "Запись будет удалена без возможности восстановления."}
+              : 'Запись будет удалена без возможности восстановления.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <AlertDialogFooter с>
+        <AlertDialogFooter>
           <AlertDialogCancel
             disabled={deleteModel.isDeleting}
             onClick={deleteModel.onCancel}
@@ -46,10 +44,10 @@ export function DeleteJournalEntryDialogSection() {
             disabled={deleteModel.isDeleting}
             onClick={deleteModel.onConfirm}
           >
-            {deleteModel.isDeleting ? "Удаление..." : "Удалить"}
+            {deleteModel.isDeleting ? 'Удаление...' : 'Удалить'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
+  )
 }
