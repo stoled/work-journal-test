@@ -4,7 +4,7 @@ jest.mock('../prisma/prisma.service', () => ({
   PrismaService: class PrismaService {},
 }));
 
-jest.mock('../../generated/prisma/client', () => ({
+jest.mock('@prisma/client', () => ({
   PrismaClient: class PrismaClient {},
   Prisma: {
     Decimal: class Decimal {
@@ -23,9 +23,16 @@ jest.mock('../../generated/prisma/client', () => ({
       }
     },
   },
+  WorkType: {
+    BRICK_PARTITIONS: 'BRICK_PARTITIONS',
+    FORMWORK_INSTALLATION: 'FORMWORK_INSTALLATION',
+    REBAR_TYING: 'REBAR_TYING',
+    CONCRETE_POURING: 'CONCRETE_POURING',
+    WALL_PLASTERING: 'WALL_PLASTERING',
+  },
 }));
 
-import { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '@prisma/client';
 
 import { JournalEntriesService } from './journal-entries.service';
 

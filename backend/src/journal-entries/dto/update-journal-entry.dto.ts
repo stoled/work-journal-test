@@ -10,7 +10,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { WorkType } from '../../../generated/prisma/enums';
+import { WorkType } from '@prisma/client';
 
 const MAX_JOURNAL_ENTRY_VOLUME = 99999999.99;
 
