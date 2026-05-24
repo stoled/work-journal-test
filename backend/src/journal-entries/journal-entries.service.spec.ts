@@ -1,0 +1,87 @@
+import { NotFoundException } from '@nestjs/common';
+
+jest.mock('../prisma/prisma.service', () => ({
+  PrismaService: class PrismaService {},
+}));
+
+jest.mock('../../generated/prisma/client', () => ({
+  PrismaClient: class PrismaClient {},
+  Prisma: {
+    Decimal: class Decimal {
+      constructor(private readonly value: number) {}
+
+      toNumber() {
+        return this.value;
+      }
+    },
+    PrismaClientKnownRequestError: class PrismaClientKnownRequestError extends Error {
+      code: string;
+
+      constructor(code: string) {
+        super(`Prisma error ${code}`);
+        this.code = code;
+      }
+    },
+  },
+}));
+
+import { Prisma } from '../../generated/prisma/client';
+
+import { JournalEntriesService } from './journal-entries.service';
+
+describe('JournalEntriesService', () => {
+  const createPrismaMock = () => ({
+    journalEntry: {
+      findMany: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+      delete: jest.fn(),
+    },
+  });
+
+  it('applies stable ordering and pagination to list queries', async () => {
+    const prisma = createPrismaMock();
+    prisma.journalEntry.findMany.mockResolvedValue([]);
+    const service = new JournalEntriesService(prisma as never);
+
+    await service.findAll({ sort: 'asc', performedAt: '2026-05-24', offset: 20, limit: 50 });
+
+    expect(prisma.journalEntry.findMany).toHaveBeenCalledWith({
+      where: {
+        performedAt: new Date(Date.UTC(2026, 4, 24)),
+      },
+      orderBy: [{ performedAt: 'asc' }, { id: 'asc' }],
+      skip: 20,
+      take: 50,
+    });
+  });
+
+  it('maps Prisma update not-found errors to Nest not-found exceptions', async () => {
+    const prisma = createPrismaMock();
+    prisma.journalEntry.update.mockRejectedValue(createPrismaKnownRequestError('P2025'));
+    const service = new JournalEntriesService(prisma as never);
+
+    await expect(
+      service.update(42, {
+        performerName: 'Ivan Petrov',
+      }),
+    ).rejects.toThrow(new NotFoundException('Journal entry 42 not found'));
+  });
+
+  it('maps Prisma delete not-found errors to Nest not-found exceptions', async () => {
+    const prisma = createPrismaMock();
+    prisma.journalEntry.delete.mockRejectedValue(createPrismaKnownRequestError('P2025'));
+    const service = new JournalEntriesService(prisma as never);
+
+    await expect(service.remove(42)).rejects.toThrow(
+      new NotFoundException('Journal entry 42 not found'),
+    );
+  });
+});
+
+function createPrismaKnownRequestError(code: string) {
+  return Object.assign(Object.create(Prisma.PrismaClientKnownRequestError.prototype), {
+    code,
+  });
+}

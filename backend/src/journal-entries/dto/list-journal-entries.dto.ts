@@ -1,4 +1,7 @@
-import { IsIn, IsOptional, Matches } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
+
+const MAX_JOURNAL_ENTRIES_LIMIT = 200;
 
 export class ListJournalEntriesDto {
   @IsOptional()
@@ -8,4 +11,17 @@ export class ListJournalEntriesDto {
   @IsOptional()
   @IsIn(['asc', 'desc'])
   sort?: 'asc' | 'desc';
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(MAX_JOURNAL_ENTRIES_LIMIT)
+  limit?: number;
 }

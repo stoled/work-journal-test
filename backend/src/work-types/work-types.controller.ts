@@ -1,6 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 
-import { WorkType } from '@prisma/client';
+import { WorkType } from '../../generated/prisma/enums';
 
 const workTypeLabels: Record<WorkType, string> = {
   BRICK_PARTITIONS: 'Кладка перегородок',
@@ -16,7 +16,7 @@ export class WorkTypesController {
   findAll() {
     return Object.values(WorkType).map((value) => ({
       value,
-      label: workTypeLabels[value],
+      label: workTypeLabels[value as WorkType],
     }));
   }
 }

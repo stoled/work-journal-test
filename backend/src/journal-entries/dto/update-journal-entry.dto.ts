@@ -1,5 +1,6 @@
 import {
   IsEnum,
+  Max,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -9,7 +10,9 @@ import {
   MaxLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { WorkType } from '@prisma/client';
+import { WorkType } from '../../../generated/prisma/enums';
+
+const MAX_JOURNAL_ENTRY_VOLUME = 99999999.99;
 
 export class UpdateJournalEntryDto {
   @IsOptional()
@@ -23,6 +26,7 @@ export class UpdateJournalEntryDto {
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
+  @Max(MAX_JOURNAL_ENTRY_VOLUME)
   volume?: number;
 
   @IsOptional()

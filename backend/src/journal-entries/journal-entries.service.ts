@@ -1,25 +1,36 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+
+import { Prisma } from '../../generated/prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateJournalEntryDto } from './dto/create-journal-entry.dto';
 import { ListJournalEntriesDto } from './dto/list-journal-entries.dto';
 import { UpdateJournalEntryDto } from './dto/update-journal-entry.dto';
 
+const DEFAULT_JOURNAL_ENTRIES_LIMIT = 100;
+
 @Injectable()
 export class JournalEntriesService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(query: ListJournalEntriesDto) {
+    const sortDirection = query.sort ?? 'desc';
     const entries = await this.prisma.journalEntry.findMany({
       where: query.performedAt
         ? {
             performedAt: this.toDateOnly(query.performedAt),
           }
         : undefined,
-      orderBy: {
-        performedAt: query.sort ?? 'desc',
-      },
+      orderBy: [
+        {
+          performedAt: sortDirection,
+        },
+        {
+          id: sortDirection,
+        },
+      ],
+      skip: query.offset ?? 0,
+      take: query.limit ?? DEFAULT_JOURNAL_ENTRIES_LIMIT,
     });
 
     return entries.map((entry) => this.toResponse(entry));
@@ -52,44 +63,39 @@ export class JournalEntriesService {
   }
 
   async update(id: number, dto: UpdateJournalEntryDto) {
-    await this.ensureExists(id);
+    try {
+      const entry = await this.prisma.journalEntry.update({
+        where: { id },
+        data: {
+          performedAt: dto.performedAt
+            ? this.toDateOnly(dto.performedAt)
+            : undefined,
+          workType: dto.workType,
+          volume:
+            dto.volume === undefined ? undefined : new Prisma.Decimal(dto.volume),
+          unit: dto.unit?.trim(),
+          performerName: dto.performerName?.trim(),
+        },
+      });
 
-    const entry = await this.prisma.journalEntry.update({
-      where: { id },
-      data: {
-        performedAt: dto.performedAt
-          ? this.toDateOnly(dto.performedAt)
-          : undefined,
-        workType: dto.workType,
-        volume:
-          dto.volume === undefined ? undefined : new Prisma.Decimal(dto.volume),
-        unit: dto.unit?.trim(),
-        performerName: dto.performerName?.trim(),
-      },
-    });
-
-    return this.toResponse(entry);
+      return this.toResponse(entry);
+    } catch (error) {
+      this.throwNotFoundIfMissingJournalEntry(error, id);
+      throw error;
+    }
   }
 
   async remove(id: number) {
-    await this.ensureExists(id);
-
-    await this.prisma.journalEntry.delete({
-      where: { id },
-    });
+    try {
+      await this.prisma.journalEntry.delete({
+        where: { id },
+      });
+    } catch (error) {
+      this.throwNotFoundIfMissingJournalEntry(error, id);
+      throw error;
+    }
 
     return { success: true };
-  }
-
-  private async ensureExists(id: number) {
-    const entry = await this.prisma.journalEntry.findUnique({
-      where: { id },
-      select: { id: true },
-    });
-
-    if (!entry) {
-      throw new NotFoundException(`Journal entry ${id} not found`);
-    }
   }
 
   private toDateOnly(value: string) {
@@ -108,6 +114,15 @@ export class JournalEntriesService {
     }
 
     return date;
+  }
+
+  private throwNotFoundIfMissingJournalEntry(error: unknown, id: number): never | void {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2025'
+    ) {
+      throw new NotFoundException(`Journal entry ${id} not found`);
+    }
   }
 
   private toResponse(entry: {
