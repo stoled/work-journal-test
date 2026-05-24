@@ -21,7 +21,7 @@ function isValidCalendarDate(value: string) {
 export const journalEntryFormSchema = z.object({
   performedAt: z
     .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Укажите дату в формате YYYY-MM-DD')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Укажите дату')
     .refine(isValidCalendarDate, 'Укажите существующую календарную дату'),
   workType: z.string().min(1, 'Выберите вид работ'),
   volume: z.coerce
