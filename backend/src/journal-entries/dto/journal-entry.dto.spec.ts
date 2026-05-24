@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 
+import { describe, expect, it } from '@jest/globals';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 

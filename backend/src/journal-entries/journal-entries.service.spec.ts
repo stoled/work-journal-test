@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+import { describe, expect, it, jest } from '@jest/globals';
 
 jest.mock('../prisma/prisma.service', () => ({
   PrismaService: class PrismaService {},
@@ -39,11 +40,11 @@ import { JournalEntriesService } from './journal-entries.service';
 describe('JournalEntriesService', () => {
   const createPrismaMock = () => ({
     journalEntry: {
-      findMany: jest.fn(),
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
+      findMany: jest.fn<(args: unknown) => Promise<unknown[]>>(),
+      findUnique: jest.fn<(args: unknown) => Promise<unknown>>(),
+      create: jest.fn<(args: unknown) => Promise<unknown>>(),
+      update: jest.fn<(args: unknown) => Promise<unknown>>(),
+      delete: jest.fn<(args: unknown) => Promise<unknown>>(),
     },
   });
 
