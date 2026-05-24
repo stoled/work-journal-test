@@ -2,9 +2,10 @@ import { AlertCircle } from 'lucide-react'
 
 import { Card, CardContent } from '@/shared/ui/card'
 
+import { CreateJournalEntryDialogSection } from './create-journal-entry-dialog-section'
+import { EditJournalEntryDialogSection } from './edit-journal-entry-dialog-section'
 import { useJournalPageData, useJournalPageStatus } from '../model/use-journal-page'
 import { JournalEntriesTableSection } from './journal-entries-table-section'
-import { JournalEntryFormSection } from './journal-entry-form-section'
 import { JournalFiltersSection } from './journal-filters-section'
 
 export function JournalPage() {
@@ -39,11 +40,13 @@ export function JournalPage() {
             </Card>
           ) : null}
 
-          <JournalEntryFormSection />
+          <CreateJournalEntryDialogSection />
         </div>
 
         <JournalEntriesTableSection />
       </section>
+
+      <EditJournalEntryDialogSection />
     </main>
   )
 }

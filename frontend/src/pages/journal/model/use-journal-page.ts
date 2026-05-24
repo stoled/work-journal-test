@@ -73,7 +73,46 @@ export function useJournalFiltersModel() {
   }
 }
 
-export function useJournalEntryFormModel() {
+export function useCreateJournalEntryModel() {
+  const {
+    isCreateEntryDialogOpen,
+    isSubmitting,
+    submitError,
+    startCreating,
+    stopCreating,
+  } = useJournalPageStore(
+    useShallow((state) => ({
+      isCreateEntryDialogOpen: state.isCreateEntryDialogOpen,
+      isSubmitting: state.isSubmitting,
+      submitError: state.submitError,
+      startCreating: state.startCreating,
+      stopCreating: state.stopCreating,
+    })),
+  )
+
+  const workTypesQuery = useWorkTypesResource()
+  const { handleCreateSubmit } = useJournalPageActions()
+
+  return {
+    workTypes: workTypesQuery.data ?? [],
+    isCreateEntryDialogOpen,
+    isSubmitting,
+    submitError,
+    onCreateClick: startCreating,
+    onOpenChange: (open: boolean) => {
+      if (open) {
+        startCreating()
+        return
+      }
+
+      stopCreating()
+    },
+    onSubmit: handleCreateSubmit,
+    onCancel: stopCreating,
+  }
+}
+
+export function useEditJournalEntryModel() {
   const { editingEntry, isSubmitting, submitError, stopEditing } = useJournalPageStore(
     useShallow((state) => ({
       editingEntry: state.editingEntry,
@@ -84,15 +123,21 @@ export function useJournalEntryFormModel() {
   )
 
   const workTypesQuery = useWorkTypesResource()
-  const { handleSubmit } = useJournalPageActions()
+  const { handleEditSubmit } = useJournalPageActions()
 
   return {
     workTypes: workTypesQuery.data ?? [],
     editingEntry,
+    isEditDialogOpen: Boolean(editingEntry),
     isSubmitting,
     submitError,
-    onSubmit: handleSubmit,
-    onCancelEdit: stopEditing,
+    onOpenChange: (open: boolean) => {
+      if (!open) {
+        stopEditing()
+      }
+    },
+    onSubmit: handleEditSubmit,
+    onCancel: stopEditing,
   }
 }
 
@@ -129,13 +174,21 @@ export function useJournalEntriesTableModel() {
 }
 
 export function useJournalPageActions() {
-  const { setIsSubmitting, setDeletingEntryId, setSubmitError, setFeedbackMessage, stopEditing } =
+  const {
+    setIsSubmitting,
+    setDeletingEntryId,
+    setSubmitError,
+    setFeedbackMessage,
+    stopCreating,
+    stopEditing,
+  } =
     useJournalPageStore(
       useShallow((state) => ({
         setIsSubmitting: state.setIsSubmitting,
         setDeletingEntryId: state.setDeletingEntryId,
         setSubmitError: state.setSubmitError,
         setFeedbackMessage: state.setFeedbackMessage,
+        stopCreating: state.stopCreating,
         stopEditing: state.stopEditing,
       })),
     )
@@ -144,22 +197,37 @@ export function useJournalPageActions() {
   const updateMutation = useUpdateJournalEntryMutation()
   const deleteMutation = useDeleteJournalEntryMutation()
 
-  async function handleSubmit(values: JournalEntryFormValues) {
+  async function handleCreateSubmit(values: JournalEntryFormValues) {
+    setIsSubmitting(true)
+    setSubmitError(null)
+    setFeedbackMessage(null)
+
+    try {
+      await createMutation.mutateAsync(values)
+      stopCreating()
+      setFeedbackMessage('Запись успешно добавлена')
+    } catch (error) {
+      setSubmitError(getErrorMessage(error, 'Не удалось сохранить запись'))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  async function handleEditSubmit(values: JournalEntryFormValues) {
     const { editingEntry } = useJournalPageStore.getState()
+
+    if (!editingEntry) {
+      return
+    }
 
     setIsSubmitting(true)
     setSubmitError(null)
     setFeedbackMessage(null)
 
     try {
-      if (editingEntry) {
-        await updateMutation.mutateAsync({ id: editingEntry.id, payload: values })
-        stopEditing()
-        setFeedbackMessage('Запись успешно обновлена')
-      } else {
-        await createMutation.mutateAsync(values)
-        setFeedbackMessage('Запись успешно добавлена')
-      }
+      await updateMutation.mutateAsync({ id: editingEntry.id, payload: values })
+      stopEditing()
+      setFeedbackMessage('Запись успешно обновлена')
     } catch (error) {
       setSubmitError(getErrorMessage(error, 'Не удалось сохранить запись'))
     } finally {
@@ -194,7 +262,8 @@ export function useJournalPageActions() {
   }
 
   return {
-    handleSubmit,
+    handleCreateSubmit,
+    handleEditSubmit,
     handleDelete,
   }
 }
