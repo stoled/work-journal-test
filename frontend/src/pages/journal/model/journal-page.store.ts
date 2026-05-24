@@ -1,11 +1,8 @@
 import { create } from 'zustand'
 
 import type { JournalEntry } from '@/entities/journal-entry'
-import type { SortDirection } from '@/shared/lib/sort-direction'
 
 type JournalPageState = {
-  selectedDate: string
-  sortDirection: SortDirection
   editingEntry: JournalEntry | null
   pendingDeleteEntry: JournalEntry | null
   isCreateEntryDialogOpen: boolean
@@ -14,9 +11,6 @@ type JournalPageState = {
 }
 
 type JournalPageActions = {
-  setSelectedDate: (value: string) => void
-  toggleSortDirection: () => void
-  resetSelectedDate: () => void
   setCreateEntryDialogOpen: (value: boolean) => void
   setIsSubmitting: (value: boolean) => void
   setDeletingEntryId: (value: number | null) => void
@@ -31,8 +25,6 @@ type JournalPageActions = {
 type JournalPageStore = JournalPageState & JournalPageActions
 
 const initialState: JournalPageState = {
-  selectedDate: '',
-  sortDirection: 'desc',
   editingEntry: null,
   pendingDeleteEntry: null,
   isCreateEntryDialogOpen: false,
@@ -42,12 +34,6 @@ const initialState: JournalPageState = {
 
 export const useJournalPageStore = create<JournalPageStore>((set) => ({
   ...initialState,
-  setSelectedDate: (selectedDate) => set({ selectedDate }),
-  toggleSortDirection: () =>
-    set((state) => ({
-      sortDirection: state.sortDirection === 'desc' ? 'asc' : 'desc',
-    })),
-  resetSelectedDate: () => set({ selectedDate: '' }),
   setCreateEntryDialogOpen: (isCreateEntryDialogOpen) => set({ isCreateEntryDialogOpen }),
   setIsSubmitting: (isSubmitting) => set({ isSubmitting }),
   setDeletingEntryId: (deletingEntryId) => set({ deletingEntryId }),

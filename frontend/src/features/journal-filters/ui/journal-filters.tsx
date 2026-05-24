@@ -1,29 +1,15 @@
 import { Filter } from 'lucide-react'
 
-import type { SortDirection } from '@/shared/lib/sort-direction'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card'
 
+import { useJournalFilters } from '../model/use-journal-filters'
 import { DateFilterControls } from './date-filter-controls'
 import { SortDirectionButton } from './sort-direction-button'
 
-type JournalFiltersProps = {
-  selectedDate: string
-  sortDirection: SortDirection
-  isDateValid: boolean
-  resultsCount: number
-  isLoading: boolean
-  onDateChange: (value: string) => void
-  onResetDate: () => void
-  onToggleSort: () => void
-}
+export function JournalFilters() {
+  const { selectedDate, sortDirection, onDateChange, onResetDate, onToggleSort } =
+    useJournalFilters()
 
-export function JournalFilters({
-  selectedDate,
-  sortDirection,
-  onDateChange,
-  onResetDate,
-  onToggleSort,
-}: JournalFiltersProps) {
   return (
     <Card size="sm">
       <CardHeader>

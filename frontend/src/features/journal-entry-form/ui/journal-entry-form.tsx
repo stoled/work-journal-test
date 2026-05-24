@@ -1,7 +1,6 @@
 import { Save } from 'lucide-react'
 
 import type { JournalEntry, JournalEntryFormValues } from '@/entities/journal-entry'
-import type { WorkTypeOption } from '@/entities/work-type'
 import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Input } from '@/shared/ui/input'
@@ -17,7 +16,6 @@ import { useJournalEntryForm } from '../model/use-journal-entry-form'
 import { JournalEntryFormField } from './form-field'
 
 type JournalEntryFormProps = {
-  workTypes: WorkTypeOption[]
   initialEntry: JournalEntry | null
   isSubmitting: boolean
   submitLabel: string
@@ -26,14 +24,21 @@ type JournalEntryFormProps = {
 }
 
 export function JournalEntryForm({
-  workTypes,
   initialEntry,
   isSubmitting,
   submitLabel,
   onSubmit,
   onCancel,
 }: JournalEntryFormProps) {
-  const { values, fieldErrors, isEditMode, handleSubmit, updateField } = useJournalEntryForm({
+  const {
+    workTypes,
+    isWorkTypesLoading,
+    values,
+    fieldErrors,
+    isEditMode,
+    handleSubmit,
+    updateField,
+  } = useJournalEntryForm({
     initialEntry,
     onSubmit,
   })
@@ -101,7 +106,7 @@ export function JournalEntryForm({
           {isEditMode ? 'Отменить редактирование' : 'Отменить создание'}
         </Button>
 
-        <Button type="submit" disabled={isSubmitting || workTypes.length === 0}>
+        <Button type="submit" disabled={isSubmitting || isWorkTypesLoading || workTypes.length === 0}>
           <Save size={16} />
           {isSubmitting ? 'Сохранение...' : submitLabel}
         </Button>

@@ -8,6 +8,7 @@ import {
   type JournalEntryFormState,
   type JournalEntryFormValues,
 } from '@/entities/journal-entry'
+import { useWorkTypesQuery } from '@/entities/work-type'
 
 type UseJournalEntryFormOptions = {
   initialEntry: JournalEntry | null
@@ -20,6 +21,7 @@ export function useJournalEntryForm({
   initialEntry,
   onSubmit,
 }: UseJournalEntryFormOptions) {
+  const workTypesQuery = useWorkTypesQuery()
   const [values, setValues] = useState<JournalEntryFormState>(
     getJournalEntryFormState(initialEntry ?? undefined),
   )
@@ -52,6 +54,8 @@ export function useJournalEntryForm({
   }
 
   return {
+    workTypes: workTypesQuery.data ?? [],
+    isWorkTypesLoading: workTypesQuery.isPending || workTypesQuery.isFetching,
     values,
     fieldErrors,
     isEditMode: Boolean(initialEntry),

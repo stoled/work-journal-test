@@ -1,18 +1,19 @@
 import { useShallow } from 'zustand/react/shallow'
 
-import { dateFilterSchema } from './date-filter.schema'
-import { useJournalPageStore } from './journal-page.store'
-import { useJournalEntriesResource } from './use-journal-page-resources'
+import { useJournalEntriesQuery } from '@/entities/journal-entry'
 
-export function useJournalFiltersModel() {
-  const { selectedDate, sortDirection } = useJournalPageStore(
+import { dateFilterSchema } from './date-filter.schema'
+import { useJournalFiltersStore } from './journal-filters.store'
+
+export function useJournalFilters() {
+  const { selectedDate, sortDirection } = useJournalFiltersStore(
     useShallow((state) => ({
       selectedDate: state.selectedDate,
       sortDirection: state.sortDirection,
     })),
   )
 
-  const { setSelectedDate, resetSelectedDate, toggleSortDirection } = useJournalPageStore(
+  const { setSelectedDate, resetSelectedDate, toggleSortDirection } = useJournalFiltersStore(
     useShallow((state) => ({
       setSelectedDate: state.setSelectedDate,
       resetSelectedDate: state.resetSelectedDate,
@@ -20,7 +21,10 @@ export function useJournalFiltersModel() {
     })),
   )
 
-  const entriesQuery = useJournalEntriesResource()
+  const entriesQuery = useJournalEntriesQuery({
+    performedAt: selectedDate || undefined,
+    sort: sortDirection,
+  })
   const parsedDate = dateFilterSchema.safeParse({ selectedDate })
 
   return {

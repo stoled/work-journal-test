@@ -1,4 +1,4 @@
-import { useJournalEntriesTableModel } from '../model/use-journal-entries-table-model'
+import { useJournalEntriesTableModel } from '../model'
 import { JournalEntriesTable } from './journal-entries-table'
 
 export function JournalEntriesTableSection() {

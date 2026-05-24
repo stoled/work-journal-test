@@ -2,7 +2,6 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { useJournalPageStore } from './journal-page.store'
 import { useJournalPageActions } from './use-journal-page-actions'
-import { useWorkTypesResource } from './use-journal-page-resources'
 
 export function useCreateJournalEntryModel() {
   const { isCreateEntryDialogOpen, isSubmitting, startCreating, stopCreating } = useJournalPageStore(
@@ -14,11 +13,9 @@ export function useCreateJournalEntryModel() {
     })),
   )
 
-  const workTypesQuery = useWorkTypesResource()
   const { handleCreateSubmit } = useJournalPageActions()
 
   return {
-    workTypes: workTypesQuery.data ?? [],
     isCreateEntryDialogOpen,
     isSubmitting,
     onCreateClick: startCreating,

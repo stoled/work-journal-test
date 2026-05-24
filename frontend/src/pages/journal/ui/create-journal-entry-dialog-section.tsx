@@ -1,19 +1,26 @@
-import { Plus } from "lucide-react";
+import { lazy, Suspense } from 'react'
 
-import { JournalEntryForm } from "@/features/journal-entry-form";
-import { Button } from "@/shared/ui/button";
+import { Plus } from 'lucide-react'
+
+import { Button } from '@/shared/ui/button'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/ui/dialog";
+} from '@/shared/ui/dialog'
 
-import { useCreateJournalEntryModel } from "../model";
+import { useCreateJournalEntryModel } from '../model'
+
+const JournalEntryForm = lazy(async () => {
+  const module = await import('@/features/journal-entry-form')
+
+  return { default: module.JournalEntryForm }
+})
 
 export function CreateJournalEntryDialogSection() {
-  const createModel = useCreateJournalEntryModel();
+  const createModel = useCreateJournalEntryModel()
 
   return (
     <Dialog
@@ -38,16 +45,21 @@ export function CreateJournalEntryDialogSection() {
           <DialogTitle>Добавить запись в журнал</DialogTitle>
         </DialogHeader>
 
-        <JournalEntryForm
-          key="create"
-          workTypes={createModel.workTypes}
-          initialEntry={null}
-          isSubmitting={createModel.isSubmitting}
-          submitLabel="Добавить запись"
-          onSubmit={createModel.onSubmit}
-          onCancel={createModel.onCancel}
-        />
+        <Suspense fallback={<JournalEntryFormFallback />}>
+          <JournalEntryForm
+            key="create"
+            initialEntry={null}
+            isSubmitting={createModel.isSubmitting}
+            submitLabel="Добавить запись"
+            onSubmit={createModel.onSubmit}
+            onCancel={createModel.onCancel}
+          />
+        </Suspense>
       </DialogContent>
     </Dialog>
-  );
+  )
+}
+
+function JournalEntryFormFallback() {
+  return <div className="py-6 text-sm text-muted-foreground">Загружаем форму...</div>
 }
