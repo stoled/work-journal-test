@@ -119,5 +119,5 @@ function createPrismaKnownRequestError(code: string) {
     {
       code,
     },
-  );
+  ) as Prisma.PrismaClientKnownRequestError;
 }

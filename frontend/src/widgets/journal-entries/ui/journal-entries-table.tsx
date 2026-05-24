@@ -11,7 +11,6 @@ type JournalEntriesTableProps = {
   totalEntries: number
   hasMore: boolean | undefined
   isLoadingMore: boolean
-  editingEntryId: number | null
   deletingEntryId: number | null
   workTypeLabels: Record<string, string>
   onLoadMore: () => void
@@ -25,7 +24,6 @@ export function JournalEntriesTable({
   totalEntries,
   hasMore,
   isLoadingMore,
-  editingEntryId: _editingEntryId,
   deletingEntryId,
   workTypeLabels,
   onLoadMore,
