@@ -14,6 +14,15 @@ export type JournalEntry = {
 export type JournalEntriesQuery = {
   performedAt?: string
   sort?: SortDirection
+  offset?: number
+  limit?: number
+}
+
+export type JournalEntriesPage = {
+  items: JournalEntry[]
+  total: number
+  offset: number
+  limit: number
 }
 
 export type JournalEntryPayload = {

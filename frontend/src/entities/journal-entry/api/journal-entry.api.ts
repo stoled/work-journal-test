@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { apiRequest } from '@/shared/api/http'
 
 import type {
   JournalEntriesQuery,
+  JournalEntriesPage,
   JournalEntry,
   JournalEntryPayload,
   JournalEntryUpdatePayload,
@@ -20,9 +21,17 @@ export function getJournalEntries(query: JournalEntriesQuery) {
     searchParams.set('sort', query.sort)
   }
 
+  if (query.offset !== undefined) {
+    searchParams.set('offset', String(query.offset))
+  }
+
+  if (query.limit !== undefined) {
+    searchParams.set('limit', String(query.limit))
+  }
+
   const suffix = searchParams.toString()
 
-  return apiRequest<JournalEntry[]>(`/journal-entries${suffix ? `?${suffix}` : ''}`)
+  return apiRequest<JournalEntriesPage>(`/journal-entries${suffix ? `?${suffix}` : ''}`)
 }
 
 export function createJournalEntry(payload: JournalEntryPayload) {
@@ -47,13 +56,28 @@ export function deleteJournalEntry(id: number) {
 
 export const journalEntriesQueryKey = {
   all: ['journal-entries'] as const,
-  list: (query: JournalEntriesQuery) => ['journal-entries', query] as const,
+  list: (query: Pick<JournalEntriesQuery, 'performedAt' | 'sort'>) =>
+    ['journal-entries', query] as const,
 }
 
-export function useJournalEntriesQuery(query: JournalEntriesQuery) {
-  return useQuery({
-    queryKey: journalEntriesQueryKey.list(query),
-    queryFn: () => getJournalEntries(query),
+export function useInfiniteJournalEntriesQuery(
+  query: Pick<JournalEntriesQuery, 'performedAt' | 'sort'>,
+  pageSize: number,
+) {
+  return useInfiniteQuery({
+    queryKey: [...journalEntriesQueryKey.list(query), pageSize],
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
+      getJournalEntries({
+        ...query,
+        offset: pageParam,
+        limit: pageSize,
+      }),
+    getNextPageParam: (lastPage, allPages) => {
+      const loadedCount = allPages.reduce((sum, page) => sum + page.items.length, 0)
+
+      return loadedCount < lastPage.total ? loadedCount : undefined
+    },
   })
 }
 

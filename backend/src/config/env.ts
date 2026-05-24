@@ -20,6 +20,10 @@ type GetDatabaseUrlOptions = {
   allowFallback?: boolean;
 };
 
+export function getFrontendOrigin() {
+  return process.env.FRONTEND_URL ?? 'http://localhost:4173';
+}
+
 export function getDatabaseUrl(options: GetDatabaseUrlOptions = {}) {
   const existingUrl = process.env.DATABASE_URL;
 

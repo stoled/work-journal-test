@@ -15,25 +15,36 @@ export class JournalEntriesService {
 
   async findAll(query: ListJournalEntriesDto) {
     const sortDirection = query.sort ?? 'desc';
-    const entries = await this.prisma.journalEntry.findMany({
-      where: query.performedAt
-        ? {
-            performedAt: this.toDateOnly(query.performedAt),
-          }
-        : undefined,
-      orderBy: [
-        {
-          performedAt: sortDirection,
-        },
-        {
-          id: sortDirection,
-        },
-      ],
-      skip: query.offset ?? 0,
-      take: query.limit ?? DEFAULT_JOURNAL_ENTRIES_LIMIT,
-    });
+    const offset = query.offset ?? 0;
+    const limit = query.limit ?? DEFAULT_JOURNAL_ENTRIES_LIMIT;
+    const where = query.performedAt
+      ? {
+          performedAt: this.toDateOnly(query.performedAt),
+        }
+      : undefined;
+    const [total, entries] = await Promise.all([
+      this.prisma.journalEntry.count({ where }),
+      this.prisma.journalEntry.findMany({
+        where,
+        orderBy: [
+          {
+            performedAt: sortDirection,
+          },
+          {
+            id: sortDirection,
+          },
+        ],
+        skip: offset,
+        take: limit,
+      }),
+    ]);
 
-    return entries.map((entry) => this.toResponse(entry));
+    return {
+      items: entries.map((entry) => this.toResponse(entry)),
+      total,
+      offset,
+      limit,
+    };
   }
 
   async findOne(id: number) {

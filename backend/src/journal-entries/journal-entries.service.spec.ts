@@ -39,7 +39,9 @@ import { JournalEntriesService } from './journal-entries.service';
 
 describe('JournalEntriesService', () => {
   const createPrismaMock = () => ({
+    $transaction: jest.fn<(args: unknown) => Promise<unknown>>(),
     journalEntry: {
+      count: jest.fn<(args: unknown) => Promise<number>>(),
       findMany: jest.fn<(args: unknown) => Promise<unknown[]>>(),
       findUnique: jest.fn<(args: unknown) => Promise<unknown>>(),
       create: jest.fn<(args: unknown) => Promise<unknown>>(),
@@ -50,10 +52,24 @@ describe('JournalEntriesService', () => {
 
   it('applies stable ordering and pagination to list queries', async () => {
     const prisma = createPrismaMock();
+    prisma.journalEntry.count.mockResolvedValue(120);
     prisma.journalEntry.findMany.mockResolvedValue([]);
     const service = new JournalEntriesService(prisma as never);
 
-    await service.findAll({ sort: 'asc', performedAt: '2026-05-24', offset: 20, limit: 50 });
+    await expect(
+      service.findAll({ sort: 'asc', performedAt: '2026-05-24', offset: 20, limit: 50 }),
+    ).resolves.toEqual({
+      items: [],
+      total: 120,
+      offset: 20,
+      limit: 50,
+    });
+
+    expect(prisma.journalEntry.count).toHaveBeenCalledWith({
+      where: {
+        performedAt: new Date(Date.UTC(2026, 4, 24)),
+      },
+    });
 
     expect(prisma.journalEntry.findMany).toHaveBeenCalledWith({
       where: {

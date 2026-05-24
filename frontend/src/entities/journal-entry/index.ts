@@ -6,11 +6,12 @@ export {
   updateJournalEntry,
   useCreateJournalEntryMutation,
   useDeleteJournalEntryMutation,
-  useJournalEntriesQuery,
+  useInfiniteJournalEntriesQuery,
   useUpdateJournalEntryMutation,
 } from './api/journal-entry.api'
 export type {
   JournalEntriesQuery,
+  JournalEntriesPage,
   JournalEntry,
   JournalEntryFormState,
   JournalEntryFormValues,
